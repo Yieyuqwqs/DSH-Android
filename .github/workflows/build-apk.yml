@@ -16,12 +16,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Android SDK on the runner
+      - name: Can the runner reach the repositories?
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls "$ANDROID_HOME/platforms" 2>/dev/null || true
-          ls "$ANDROID_HOME/build-tools" 2>/dev/null || true
+          POM=org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.21
+          for host in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2 https://dl.google.com/dl/android/maven2; do
+            printf '%s -> ' "$host"
+            curl -sS -o /dev/null -m 20 -w '%{http_code}\n' "$host/$POM/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.21.pom" || echo "curl failed"
+          done
 
       - name: Assemble debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
