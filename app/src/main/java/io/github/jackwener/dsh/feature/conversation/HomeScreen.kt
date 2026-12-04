@@ -268,12 +268,6 @@ private fun EmptyHero(vm: HomeViewModel, composer: ComposerState, settings: Sett
         Text(emptyGreeting(), Modifier.padding(horizontal = 36.dp),
             style = DshType.xl24.copy(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(500)),
             color = c.labelPrimary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(18.dp))
-        // Claude's plan pill under the greeting: this build has no plan, so it names the version and opens 关于.
-        Row(Modifier.clip(Radius.pill).background(c.selector)
-            .pressable({ onSettings("About") }, Radius.pill).padding(horizontal = 14.dp, vertical = 7.dp)) {
-            Text(stringResource(R.string.hero_pill, io.github.jackwener.dsh.BuildConfig.VERSION_NAME), style = DshType.xs13m, color = c.labelSecondary)
-        }
         // Remote mode (#51): the new conversation runs on this computer.
         val remote by vm.remote.collectAsStateWithLifecycle()
         remote?.host?.let { h ->

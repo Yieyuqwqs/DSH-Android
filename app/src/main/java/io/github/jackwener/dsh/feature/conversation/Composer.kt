@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -293,8 +294,9 @@ fun Composer(
 ) {
     val c = Dsh.colors
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var plusOpen by remember { mutableStateOf(false) }
+    // Claude keeps the composer collapsed until the field is in use; the chips row appears on focus.
+    var editing by remember { mutableStateOf(false) }
     var presetOpen by remember { mutableStateOf(false) }
     var modelOpen by remember { mutableStateOf(false) }
     var modelQuery by remember { mutableStateOf("") }
@@ -408,7 +410,7 @@ fun Composer(
             Modifier.padding(horizontal = 14.dp, vertical = 4.dp), style = DshType.xxs12, color = c.amber)
         BasicTextField(
             state.editor,
-            Modifier.fillMaxWidth().heightIn(min = if (hero) 52.dp else 36.dp, max = 216.dp).padding(start = 14.dp, end = 8.dp, top = 4.dp).focusRequester(focus),
+            Modifier.fillMaxWidth().heightIn(min = if (hero) 52.dp else 36.dp, max = 216.dp).padding(start = 14.dp, end = 8.dp, top = 4.dp).focusRequester(focus).onFocusChanged { editing = it.isFocused },
             textStyle = DshType.base16.copy(color = c.labelPrimary),
             cursorBrush = SolidColor(c.business),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -423,6 +425,8 @@ fun Composer(
         )
         if (voice != null) io.github.jackwener.dsh.feature.voice.VoiceStrip(voice, toKeyboard)
         Spacer(Modifier.height(10.dp))
+        // Claude: the chips appear only while the field is in use (focus or text).
+        val chipsShown = showChips && (editing || state.editor.text.isNotEmpty())
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         // dsh control-row layout: below ~460 px the permission chip drops its label.
         val narrow = maxWidth < 400.dp
@@ -439,7 +443,7 @@ fun Composer(
                     }
                 }
             }
-            if (showChips) Box {
+            if (chipsShown) Box {
                 // Full access is marked by the warn tone; on narrow screens every mode is icon-only.
                 val full = preset == PermissionPreset.Full
                 Chip(PresetUi.icon(preset), if (narrow) null else stringResource(PresetUi.label(preset)), { if (settled()) presetOpen = true },
@@ -454,13 +458,13 @@ fun Composer(
                     }
                 }
             }
-            if (showChips && mode != null) ModeChip(mode, modes, modeLocked, narrow, onMode, onManageModes, modeOpen, { modeOpen = it }, settled)
+            if (chipsShown && mode != null) ModeChip(mode, modes, modeLocked, narrow, onMode, onManageModes, modeOpen, { modeOpen = it }, settled)
             // The context ring and model chip take only the space left, so Send always stays on screen.
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-            if (showChips && remoteLabel != null) Text(remoteLabel, Modifier.weight(1f, fill = false).padding(horizontal = 6.dp), style = DshType.xs13m,
+            if (chipsShown && remoteLabel != null) Text(remoteLabel, Modifier.weight(1f, fill = false).padding(horizontal = 6.dp), style = DshType.xs13m,
                 color = c.labelSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (showChips && remoteLabel == null && contextTokens > 0) ContextRing(contextTokens, model.contextWindow, model.contextSource)
-            if (showChips && remoteLabel == null) Box(Modifier.weight(1f, fill = false)) {
+            if (chipsShown && remoteLabel == null && contextTokens > 0) ContextRing(contextTokens, model.contextWindow, model.contextSource)
+            if (chipsShown && remoteLabel == null) Box(Modifier.weight(1f, fill = false)) {
                 // Third-party models: the levels the engine reports for them (#46); the chip names the level in effect.
                 val defaultLabel = stringResource(R.string.effort_default)
                 val reasoningMenu = if (model.isDeepSeek) null else ReasoningLevels.menu(reasoning, reasoningChoice, defaultLabel)
