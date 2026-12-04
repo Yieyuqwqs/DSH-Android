@@ -336,11 +336,11 @@ fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val c = Dsh.colors
-    Row(modifier.clip(Radius.md).background(c.selector).padding(if (compact) 2.dp else 3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(modifier.clip(Radius.pill).background(c.selector).padding(if (compact) 2.dp else 3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             Box(
-                (if (compact) Modifier else Modifier.weight(1f)).clip(Radius.sm)
+                (if (compact) Modifier else Modifier.weight(1f)).clip(Radius.pill)
                     .then(if (on) Modifier.shadow(1.dp, Radius.sm).background(if (c.isDark) c.bgLayer3 else Color.White) else Modifier)
                     .selectable(on, role = Role.Tab) { onSelect(i) }
                     .padding(horizontal = if (compact) 12.dp else 10.dp, vertical = if (compact) 3.dp else 6.dp),

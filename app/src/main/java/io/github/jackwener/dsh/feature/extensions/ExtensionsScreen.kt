@@ -287,8 +287,8 @@ private fun PluginsTab(vm: ExtensionsViewModel, open: (Route) -> Unit) {
     // 发现: every configured index (the curated one by default).
     val installedNames = list?.plugins.orEmpty().map { it.name }.toSet()
     val title = market.indexes.firstOrNull()?.title?.get(lang) ?: stringResource(R.string.ext_indexes_curated)
-    Row(Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.ext_discover_from, if (market.indexes.size > 1) "${market.indexes.size}" else title), Modifier.weight(1f), style = DshType.xs13m, color = c.labelTertiary)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { SettingsGroupTitle(stringResource(R.string.ext_discover_from, if (market.indexes.size > 1) "${market.indexes.size}" else title)) }
         if (market.loading) Spinner(12.dp)
         Text(stringResource(R.string.ext_manage_indexes), Modifier.clip(Radius.sm).pressable({ open(IndexesRoute) }, Radius.sm).padding(horizontal = 6.dp, vertical = 2.dp),
             style = DshType.xs13, color = c.link)
