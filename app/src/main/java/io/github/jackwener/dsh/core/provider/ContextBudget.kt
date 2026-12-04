@@ -39,6 +39,16 @@ object ContextBudget {
     /** The light model that writes the summary. */
     const val SUMMARIZER_MODEL = "deepseek-flash"
 
+    /**
+     * Tool results longer than [PRUNE_THRESHOLD] characters keep their first [PRUNE_HEAD] and last
+     * [PRUNE_TAIL]; the middle is replaced by a marker (`dsh-compaction-tool-result-pruner`). Cheap and
+     * shape-preserving: a 12K-char directory listing becomes ~5K without one summarization call, so the
+     * expensive compaction runs far less often.
+     */
+    const val PRUNE_THRESHOLD = 8192
+    const val PRUNE_HEAD = 4096
+    const val PRUNE_TAIL = 1024
+
     /** Headroom to reserve on a route whose window is larger than [MAX_CONTEXT_TOKENS]. */
     fun headroomFor(window: Long?): Long? =
         if (window == null || window <= MAX_CONTEXT_TOKENS) null else window - MAX_CONTEXT_TOKENS

@@ -431,6 +431,15 @@ fun renderProfilePatch(providers: List<ProviderConfig>, webSearch: Boolean, user
         }
     }
     sb.append("- id: llm-deepseek\n  config: ").append(json.encodeToString(JsonObject.serializer(), deepseekRow)).append('\n')
+    // dsh-base does not mount the tool-result pruner; insert it. Long tool output (a directory listing,
+    // a log dump) is trimmed to head+tail here, which is what keeps the 30 % compaction threshold rare.
+    val pruner = buildJsonObject {
+        put("thresholdChars", ContextBudget.PRUNE_THRESHOLD)
+        put("headChars", ContextBudget.PRUNE_HEAD)
+        put("tailChars", ContextBudget.PRUNE_TAIL)
+    }
+    sb.append("- insert:\n    - id: tool-result-pruner\n      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'\n      config: ")
+        .append(json.encodeToString(JsonObject.serializer(), pruner)).append('\n')
     if (active.isEmpty() && webSearch && defaultModel == null) return sb.append(compactionRow).toString()
     if (active.isNotEmpty()) {
         val providersJson = buildJsonObject {
