@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -53,7 +54,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jackwener.dsh.R
 import io.github.jackwener.dsh.core.data.Settings
 import io.github.jackwener.dsh.core.designsystem.Dsh
+import io.github.jackwener.dsh.core.designsystem.DIcon
 import io.github.jackwener.dsh.core.designsystem.DshType
+import io.github.jackwener.dsh.core.designsystem.Radius
 import io.github.jackwener.dsh.core.designsystem.IconBtn
 import io.github.jackwener.dsh.core.designsystem.Segmented
 import io.github.jackwener.dsh.core.designsystem.Tag
@@ -160,8 +163,8 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
                     tint = if (traj) c.labelPrimary else c.labelSecondary,
                     contentDescription = stringResource(if (traj) R.string.view_chat else R.string.view_trajectory))
             }
-            // Nothing to leave on the empty home, so no 新会话 there.
-            if (!empty) IconBtn(R.drawable.dsw_new_chat_outline, { vm.newSession(null) }, size = 40.dp, iconSize = 18.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.new_session))
+            // Claude keeps a compose button on the home screen too, next to the account.
+            IconBtn(R.drawable.dsw_new_chat_outline, { vm.newSession(null) }, size = 40.dp, iconSize = 18.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.new_session))
             // Claude puts the account in the corner of an untouched home.
             if (empty) IconBtn(R.drawable.dsw_user_outline, { onSettings(null) }, size = 40.dp, iconSize = 20.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.settings))
         }
@@ -258,10 +261,18 @@ private fun EmptyHero(vm: HomeViewModel, composer: ComposerState, settings: Sett
     Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        Whale(width = 58.dp, tint = c.deepDiving)
-        Spacer(Modifier.height(16.dp))
-        Text(emptyGreeting(), Modifier.padding(horizontal = 36.dp), style = DshType.l20,
+        // Claude's mark above the greeting; here the sparkle in clay stands in for the star.
+        DIcon(R.drawable.dsw_sparkle, size = 46.dp, tint = c.deepDiving)
+        Spacer(Modifier.height(14.dp))
+        Text(emptyGreeting(), Modifier.padding(horizontal = 36.dp),
+            style = DshType.xl24.copy(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(500)),
             color = c.labelPrimary, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(18.dp))
+        // Claude's plan pill under the greeting: this build has no plan, so it names the version and opens 关于.
+        Row(Modifier.clip(Radius.pill).background(c.selector)
+            .pressable({ onSettings("About") }, Radius.pill).padding(horizontal = 14.dp, vertical = 7.dp)) {
+            Text(stringResource(R.string.hero_pill, io.github.jackwener.dsh.BuildConfig.VERSION_NAME), style = DshType.xs13m, color = c.labelSecondary)
+        }
         // Remote mode (#51): the new conversation runs on this computer.
         val remote by vm.remote.collectAsStateWithLifecycle()
         remote?.host?.let { h ->
