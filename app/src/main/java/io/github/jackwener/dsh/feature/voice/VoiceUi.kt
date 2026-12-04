@@ -2,7 +2,6 @@ package io.github.jackwener.dsh.feature.voice
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.onClick
 import kotlinx.coroutines.delay
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,29 +57,35 @@ fun MicButton(voice: VoiceInput) {
     val listening = voice.state as? VoiceState.Listening
     val level by animateFloatAsState(listening?.level ?: 0f, tween(90), label = "mic")
     val label = stringResource(if (listening != null) R.string.voice_stop else R.string.voice_input)
-    val scope = rememberCoroutineScope()
-    // Whether this press owns the recording: it started it, so it must stop it.
-    var held by remember { mutableStateOf(false) }
+    // Whether the finger is down, and whether this button has been used at all (so the idle
+    // LaunchedEffect below never stops a recording it did not start).
+    var pressed by remember { mutableStateOf(false) }
+    var everPressed by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) {
+        if (pressed) {
+            everPressed = true
+            if (voice.state !is VoiceState.Listening) voice.start()
+        } else if (everPressed) {
+            // start() opens the mic a frame or two later: wait for it, then stop.
+            withTimeoutOrNull(1500) { while (voice.state !is VoiceState.Listening) delay(30) }
+            voice.stop()
+        }
+    }
     // TalkBack cannot press and hold: its activate gesture is a tap, so it toggles instead.
     Box(Modifier.size(40.dp).semantics {
         contentDescription = label
         role = androidx.compose.ui.semantics.Role.Button
         onClick(label) { voice.toggle(); true }
     }.pointerInput(voice) {
+        // The gesture only flips a flag: pointer input runs in a restricted scope, so the start/stop
+        // orchestration lives in a LaunchedEffect instead.
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
-            held = true
-            if (voice.state !is VoiceState.Listening) voice.start()
+            pressed = true
             waitForUpOrCancellation()
-            if (held) {
-                held = false
-                scope.launch {
-                    // start() opens the mic on a later frame; give it up to 1.5 s before stopping.
-                    withTimeoutOrNull(1500) { while (voice.state !is VoiceState.Listening) delay(30) }
-                    voice.stop()
-                }
-            }
+            pressed = false
         }
+    }, contentAlignment = Alignment.Center) {
     }, contentAlignment = Alignment.Center) {
         if (listening != null) Box(Modifier.size(40.dp).scale(0.8f + 0.2f * level).clip(CircleShape).background(c.businessTertiary))
         Box(Modifier.size(36.dp).clip(CircleShape).background(if (listening != null) c.info else c.selector),
