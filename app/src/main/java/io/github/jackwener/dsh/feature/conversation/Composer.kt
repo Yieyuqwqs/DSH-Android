@@ -421,7 +421,7 @@ fun Composer(
                 DMenu(plusOpen, { plusOpen = false }) {
                     commands.forEachIndexed { i, cmd ->
                         if (i == 0) MenuSectionTitle(stringResource(R.string.menu_add))
-                        if (i > 0 && commands[i - 1].add && !cmd.add) { MenuDivider(); MenuSectionTitle(stringResource(R.string.menu_run)) }
+                        if (i > 0 && commands[i - 1].add && !cmd.add) { MenuDivider(); MenuSectionTitle(stringResource(R.string.menu_commands)) }
                         MenuItem(cmd.label, { plusOpen = false; cmd.run() }, cmd.icon, cmd.description)
                     }
                 }
@@ -449,6 +449,7 @@ fun Composer(
                     inner()
                 }
             },
+        )
         // Idle: + and the actions ride on the field's own line, the way Claude's composer looks.
         if (!chipsShown) {
             Row(Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 6.dp)) { plusButton() }
