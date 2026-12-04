@@ -368,6 +368,7 @@ fun Composer(
     Column(
         // Claude composer: a borderless 24 dp card floating on the canvas (no shadow, no outline).
         modifier.fillMaxWidth().clip(Radius.xxl).background(c.inputMajor).padding(top = 10.dp),
+    ) {
         if (slash.isNotEmpty()) Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 2.dp)) {
             slash.forEach { cmd -> MenuItem(cmd.label, { state.text = ""; cmd.run() }, cmd.icon, cmd.description) }
         }
