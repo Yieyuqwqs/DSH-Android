@@ -294,6 +294,7 @@ fun Composer(
 ) {
     val c = Dsh.colors
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var plusOpen by remember { mutableStateOf(false) }
     // Claude keeps the composer collapsed until the field is in use; the chips row appears on focus.
     var editing by remember { mutableStateOf(false) }
