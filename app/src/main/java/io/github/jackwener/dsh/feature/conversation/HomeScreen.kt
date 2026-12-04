@@ -263,7 +263,7 @@ private fun EmptyHero(vm: HomeViewModel, composer: ComposerState, settings: Sett
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
         // Claude's mark above the greeting; here the sparkle in clay stands in for the star.
-        DIcon(R.drawable.dsw_sparkle, size = 46.dp, tint = c.deepDiving)
+        DIcon(R.drawable.dsw_claude_mark, size = 44.dp, tint = c.deepDiving)
         Spacer(Modifier.height(14.dp))
         Text(emptyGreeting(), Modifier.padding(horizontal = 36.dp),
             style = DshType.xl24.copy(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(500)),

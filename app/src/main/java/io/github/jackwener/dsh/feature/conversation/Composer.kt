@@ -366,9 +366,8 @@ fun Composer(
     val slash = SlashCommands.query(state.text)?.let { q -> commands.filter { SlashCommands.matches(q, it.id, it.label) } }.orEmpty()
 
     Column(
-        // Claude composer: a flat 24 dp card on the canvas with a warm hairline, no drop shadow.
-        modifier.fillMaxWidth().elevated(Radius.xxl, c.borderL2, 2.dp).clip(Radius.xxl).background(c.inputMajor).padding(top = 8.dp),
-    ) {
+        // Claude composer: a borderless 24 dp card floating on the canvas (no shadow, no outline).
+        modifier.fillMaxWidth().clip(Radius.xxl).background(c.inputMajor).padding(top = 10.dp),
         if (slash.isNotEmpty()) Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 2.dp)) {
             slash.forEach { cmd -> MenuItem(cmd.label, { state.text = ""; cmd.run() }, cmd.icon, cmd.description) }
         }
@@ -469,15 +468,16 @@ fun Composer(
                 // A DeepSeek model shows its dsh name; anything else the name the engine or the provider gives it.
                 val chipLabel = if (model.isDeepSeek) modelLabel(model.model) else model.label
                 val modelDesc = stringResource(R.string.model_chip_desc, chipLabel, effortLabel)
-                Row(Modifier.heightIn(min = 28.dp).widthIn(max = 200.dp).clip(Radius.sm).pressable({ if (settled()) modelOpen = true }, Radius.sm)
-                    .semantics(mergeDescendants = true) { contentDescription = modelDesc }.padding(start = 6.dp, end = 2.dp),
+                // Claude keeps the model in a cream pill beside the plus button, with no chevron.
+                Row(Modifier.height(34.dp).widthIn(max = 210.dp).clip(Radius.pill).background(c.selector)
+                    .pressable({ if (settled()) modelOpen = true }, Radius.pill)
+                    .semantics(mergeDescendants = true) { contentDescription = modelDesc }.padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(chipLabel.removePrefix("DeepSeek-"), Modifier.weight(1f, fill = false), style = DshType.xs13m, color = c.labelSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (effortLabel.isNotEmpty()) {
                         Spacer(Modifier.width(4.dp))
                         Text(effortLabel, style = DshType.xs13m, color = c.labelCaption, maxLines = 1)
                     }
-                    Chevron(Modifier.padding(start = 2.dp), size = 12.dp)
                 }
                 DMenu(modelOpen, { modelOpen = false }) {
                     val listed = providers.filter { it.enabled && it.models.isNotEmpty() }
