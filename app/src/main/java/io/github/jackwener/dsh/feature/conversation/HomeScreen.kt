@@ -196,29 +196,59 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
 }
 
 /**
- * Claude's opening line, drawn once each time the hero enters composition: the weekday when it is one
- * worth naming (周五快乐 / 周末愉快), otherwise the time of day. Both are in the pool when they apply,
- * so the line still changes between openings.
+ * One of Claude's greetings plus the window it belongs to. [days] is empty for every day; [from]..[to)
+ * is a half-open hour range, and from > to wraps midnight (21→6 is the late-night window).
  */
+private class ClaudeGreeting(val res: Int, val days: Set<Int> = emptySet(), val from: Int, val to: Int)
+
+/**
+ * The full Claude greeting table, scraped from the app itself: 26 lines, each with its weekday and
+ * time-of-day window. The current window's lines are shuffled, so the home screen still changes
+ * between openings while the line always fits the moment (周五快乐 only on a Friday morning).
+ */
+private val ClaudeGreetings = listOf(
+    ClaudeGreeting(R.string.greet_01, from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_02, from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_03, from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_04, days = setOf(java.util.Calendar.MONDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_05, days = setOf(java.util.Calendar.TUESDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_06, days = setOf(java.util.Calendar.WEDNESDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_07, days = setOf(java.util.Calendar.THURSDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_08, days = setOf(java.util.Calendar.FRIDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_09, days = setOf(java.util.Calendar.FRIDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_10, days = setOf(java.util.Calendar.SATURDAY, java.util.Calendar.SUNDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_11, days = setOf(java.util.Calendar.SATURDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_12, days = setOf(java.util.Calendar.SATURDAY, java.util.Calendar.SUNDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_13, days = setOf(java.util.Calendar.SUNDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_14, days = setOf(java.util.Calendar.SUNDAY), from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_15, from = 12, to = 17),
+    ClaudeGreeting(R.string.greet_16, from = 12, to = 17),
+    ClaudeGreeting(R.string.greet_17, from = 12, to = 17),
+    ClaudeGreeting(R.string.greet_18, from = 12, to = 17),
+    ClaudeGreeting(R.string.greet_19, from = 17, to = 21),
+    ClaudeGreeting(R.string.greet_20, from = 17, to = 21),
+    ClaudeGreeting(R.string.greet_21, from = 17, to = 21),
+    ClaudeGreeting(R.string.greet_22, from = 17, to = 21),
+    ClaudeGreeting(R.string.greet_23, from = 21, to = 6),
+    ClaudeGreeting(R.string.greet_24, from = 6, to = 12),
+    ClaudeGreeting(R.string.greet_25, from = 21, to = 6),
+    ClaudeGreeting(R.string.greet_26, from = 21, to = 6),
+)
+
+/** Picks one line in the current window, once per opening of the hero. */
 @Composable
 private fun emptyGreeting(): String {
-    val now = java.util.Calendar.getInstance()
-    val dow = now.get(java.util.Calendar.DAY_OF_WEEK)
-    val hour = now.get(java.util.Calendar.HOUR_OF_DAY)
-    val pool = buildList {
-        when (dow) {
-            java.util.Calendar.FRIDAY -> add(R.string.greet_friday)
-            java.util.Calendar.SATURDAY, java.util.Calendar.SUNDAY -> add(R.string.greet_weekend)
+    val res = remember {
+        val now = java.util.Calendar.getInstance()
+        val dow = now.get(java.util.Calendar.DAY_OF_WEEK)
+        val hour = now.get(java.util.Calendar.HOUR_OF_DAY)
+        val pool = ClaudeGreetings.filter { g ->
+            (g.days.isEmpty() || dow in g.days) &&
+                if (g.from <= g.to) hour in g.from until g.to else (hour >= g.from || hour < g.to)
         }
-        add(when (hour) {
-            in 5..10 -> R.string.greet_morning
-            in 11..17 -> R.string.greet_afternoon
-            in 18..22 -> R.string.greet_evening
-            else -> R.string.greet_late
-        })
+        (pool.ifEmpty { ClaudeGreetings }).random().res
     }
-    val pick = remember { pool.random() }
-    return stringResource(pick)
+    return stringResource(res)
 }
 
 /** Empty state (Claude layout): the whale and the greeting in the middle, the composer docked at the bottom. */

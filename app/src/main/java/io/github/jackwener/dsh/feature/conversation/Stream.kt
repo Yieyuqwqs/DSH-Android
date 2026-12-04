@@ -65,6 +65,7 @@ import io.github.jackwener.dsh.core.data.WorkDetails
 import io.github.jackwener.dsh.core.designsystem.BtnSize
 import io.github.jackwener.dsh.core.designsystem.BtnVariant
 import io.github.jackwener.dsh.core.designsystem.Chevron
+import io.github.jackwener.dsh.core.designsystem.ClaudeSpinner
 import io.github.jackwener.dsh.core.designsystem.DButton
 import io.github.jackwener.dsh.core.designsystem.Dsh
 import io.github.jackwener.dsh.core.designsystem.DshMarkdown
@@ -567,7 +568,7 @@ fun RunningIndicator(live: SessionLive, lastTurn: Turn?) {
     Column(Modifier.padding(top = 4.dp)) {
         if (lastTurn?.blocks?.isNotEmpty() == true) HDivider(Modifier.padding(bottom = 4.dp))
         Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SwimmingWhale(14.dp, c.deepDiving)
+            ClaudeSpinner(tint = c.deepDiving)
             ShimmerText(text, DshType.xxs12.copy(lineHeight = DshType.xxs12.lineHeight), c.deepDiving, true, Modifier.weight(1f, fill = false), highlight = c.deepDivingShimmer)
             if (working) Text(stringResource(R.string.run_elapsed, Fmt.duration(context, now - start)), style = DshType.xxs12, color = c.labelTertiary, maxLines = 1)
         }

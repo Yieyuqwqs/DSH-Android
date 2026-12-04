@@ -32,6 +32,7 @@ class DshApp : Application() {
         if (!isMainProcess()) return
         Notifications.createChannels(this)
         importDebugKey()
+        seedDocs()
         TriggerEvents.init(this)
         // Known update, post-install cleanup, the daily 自动检查更新 (network work runs in the background).
         runCatching { updater.get().start() }.onFailure { android.util.Log.e("DshApp", "updater start failed", it) }
@@ -46,6 +47,24 @@ class DshApp : Application() {
             // 引擎常驻 (#52): every start of :main, including the one boot / an app update / a re-created engine service causes.
             runCatching { engine.get().keepAlive() }
         }
+    }
+
+    /**
+     * The bundled reference documents — Claude's constitution and its keyword index — are copied into
+     * the agent's home (files/home/docs) once, so the agent can read them like any other file.
+     */
+    private fun seedDocs() {
+        val out = java.io.File(filesDir, "home/docs")
+        runCatching {
+            val names = assets.list("docs").orEmpty()
+            if (names.isEmpty()) return
+            out.mkdirs()
+            for (name in names) {
+                val dest = java.io.File(out, name)
+                if (dest.exists() && dest.length() > 0) continue
+                assets.open("docs/$name").use { input -> dest.outputStream().use { input.copyTo(it) } }
+            }
+        }.onFailure { android.util.Log.e("DshApp", "seed docs failed", it) }
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {

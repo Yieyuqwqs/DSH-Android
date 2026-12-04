@@ -1,6 +1,7 @@
 package io.github.jackwener.dsh.core.designsystem
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -53,4 +54,21 @@ fun Wordmark(modifier: Modifier = Modifier) {
         Spacer(Modifier.width(5.dp))
         Text("HARNESS", style = DshType.xxxs11m.copy(letterSpacing = 1.sp), color = Dsh.colors.labelTertiary)
     }
+}
+
+/**
+ * Claude's thinking spinner: the glyph steps through the same frames Claude Code uses
+ * (· ✢ ✳ ✶ ✻ ✽), so "thinking" reads the way it does in Claude instead of a generic dot spinner.
+ */
+@Composable
+fun ClaudeSpinner(tint: Color = Dsh.colors.business, modifier: Modifier = Modifier) {
+    val frames = listOf("\u00b7", "\u2722", "\u2733", "\u2736", "\u273b", "\u273d")
+    if (LocalReducedMotion.current) {
+        Text(frames[2], modifier, style = DshType.xs13m, color = tint)
+        return
+    }
+    val t by rememberInfiniteTransition(label = "claude-spinner").animateFloat(
+        0f, frames.size.toFloat(),
+        infiniteRepeatable(tween(frames.size * 110, easing = LinearEasing)), label = "frame")
+    Text(frames[t.toInt().coerceIn(0, frames.lastIndex)], modifier, style = DshType.xs13m, color = tint)
 }
