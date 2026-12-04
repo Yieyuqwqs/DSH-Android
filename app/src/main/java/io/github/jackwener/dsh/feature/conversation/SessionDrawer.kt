@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.jackwener.dsh.R
 import io.github.jackwener.dsh.core.data.SessionEntity
 import io.github.jackwener.dsh.core.designsystem.BtnVariant
@@ -96,17 +97,17 @@ fun SessionDrawer(
             Wordmark(Modifier.weight(1f).pressable({ onNew() }, Radius.sm))
             IconBtn(R.drawable.dsw_panel_left_outline, onClose, contentDescription = stringResource(R.string.collapse_sidebar))
         }
-        Row(Modifier.padding(horizontal = 2.dp).padding(bottom = 12.dp).fillMaxWidth().height(40.dp).clip(Radius.md).background(c.hoverSolid).pressable(onNew, Radius.md),
+        Row(Modifier.padding(horizontal = 2.dp).padding(bottom = 12.dp).fillMaxWidth().height(42.dp).clip(Radius.pill).background(c.selector).pressable(onNew, Radius.pill),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             DIcon(R.drawable.dsw_new_chat_outline, size = 14.dp, tint = c.labelPrimary)
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.new_session), style = DshType.s14, color = c.labelPrimary)
+            Text(stringResource(R.string.new_session), style = DshType.s14m, color = c.labelPrimary)
         }
         workspace()
         PanelEntry(R.drawable.dsw_clock_outline, stringResource(R.string.automation), onAutomation)
         PanelEntry(R.drawable.dsw_shield_outline, stringResource(R.string.drawer_permissions)) { onSettings("Phone") }
         Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.sessions), Modifier.weight(1f), style = DshType.xs13m, color = c.labelTertiary)
+            Text(stringResource(R.string.sessions), Modifier.weight(1f), style = DshType.xxxs11m.copy(letterSpacing = 0.6.sp), color = c.labelTertiary)
             IconBtn(R.drawable.dsw_search_outline, { searching = !searching; if (!searching) query = "" }, size = 40.dp, iconSize = 14.dp, tint = c.labelTertiary,
                 contentDescription = stringResource(R.string.search_sessions))
             Box {
