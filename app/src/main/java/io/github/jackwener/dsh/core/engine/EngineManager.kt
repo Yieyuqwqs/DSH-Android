@@ -190,10 +190,13 @@ class EngineManager @Inject constructor(
         // The context budget the user chose (设置 → 模型服务 → 上下文), adopted before anything renders, so
         // the composer ring, the DeepSeek catalog row and compaction-basic all agree on one window.
         io.github.jackwener.dsh.core.provider.ContextBudget.apply(st.contextCapTokens, st.contextCompactPercent, st.contextRetainPercent)
+        // Summaries run on deepseek-flash, so the route must be one that has a credential behind it.
+        val summarizerRoute = if (hasKey || account.get().signedIn) deepSeekRoute(hasKey) else null
         return io.github.jackwener.dsh.core.extensions.appendPatchRows(
         renderProfilePatch(st.providers, webSearch(st, hasKey), io.github.jackwener.dsh.core.provider.appProductToken(io.github.jackwener.dsh.BuildConfig.VERSION_NAME),
             // Plugins' own sessions take the default (the stored levels: the patch must not depend on what this process reported).
-            defaultModel = SessionModels.route(SessionModels.default(st), st, st.reasoningCatalog, deepSeekRoute(hasKey))),
+            defaultModel = SessionModels.route(SessionModels.default(st), st, st.reasoningCatalog, deepSeekRoute(hasKey)),
+            summarizerProvider = summarizerRoute),
         io.github.jackwener.dsh.core.extensions.ExtensionsEngineInputs.patchRows(st.mcpServers, File(context.filesDir, "dsh-home").path) +
             // 自动生成对话标题 / 标题模型 (#89).
             io.github.jackwener.dsh.core.session.SessionTitles.patchRow(st,

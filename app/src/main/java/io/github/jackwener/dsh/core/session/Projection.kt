@@ -99,6 +99,13 @@ val CONTINUATION_NOTICES = setOf(NETWORK_WAIT, ENGINE_RECOVERING, USER_CONTINUE)
 const val AUTO_CONTINUE = "android-continue"
 
 /**
+ * [Block.Notice.kind] of one compaction: dsh's `compaction/summary` record, which says how many earlier
+ * messages were replaced by the summary and how many tokens they held. The notice carries the pair as
+ * "messages:tokens" so the row can format it per locale.
+ */
+const val COMPACTION = "compaction"
+
+/**
  * [Block.Notice.kind] of dsh's model-switch notice: the `user/message` (`source.kind`, summary "from → to")
  * it adds to the first request after a conversation's model changed (#53, `android/session/model`).
  */
@@ -299,6 +306,12 @@ object Projector {
                     open()?.let { close(it, e.time, TurnStatus.Stopped) }
                     // Todo state is session-level in dsh (last write wins), so it carries across turns.
                     turns += TurnB("t${e.seq}", d.i("turn"), e.time)
+                }
+                "compaction/summary" -> {
+                    // The context was compacted: earliest messages → one summary (dsh-compaction-basic).
+                    val shadowed = d.a("shadowedSeqs")?.size ?: 0
+                    val tokens = d.l("shadowedTokenCount") ?: 0
+                    current(e.time, e.seq).blocks += Block.Notice("n${e.seq}", "$shadowed:$tokens", COMPACTION)
                 }
                 "user/message" -> {
                     // plugin-guard continued the turn: the model stopped with open todos.

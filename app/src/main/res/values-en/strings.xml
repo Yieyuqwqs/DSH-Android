@@ -1150,4 +1150,5 @@
     <string name="ctx_compact_desc">Summarize the oldest messages once usage reaches this share</string>
     <string name="ctx_retain">Keep verbatim</string>
     <string name="ctx_retain_desc">How much stays as original text after a compaction; must be below the share above</string>
+    <string name="compaction_notice">Compacted %1$d earlier messages · about %2$s tokens</string>
 </resources>

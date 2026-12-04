@@ -397,7 +397,8 @@ fun resolveChoice(provider: String, model: String, providers: List<ProviderConfi
  *   app runs get their own route per session (`android/session/model`).
  */
 fun renderProfilePatch(providers: List<ProviderConfig>, webSearch: Boolean, userAgent: String? = null,
-                       defaultModel: io.github.jackwener.dsh.core.engine.EngineRoute? = null): String {
+                       defaultModel: io.github.jackwener.dsh.core.engine.EngineRoute? = null,
+                       summarizerProvider: String? = null): String {
     val active = providers.filter { it.enabled && it.models.isNotEmpty() && it.baseUrl.isNotBlank() }
     val json = Json { prettyPrint = false }
     val sb = StringBuilder()
@@ -408,6 +409,9 @@ fun renderProfilePatch(providers: List<ProviderConfig>, webSearch: Boolean, user
         put("thresholdRatio", ContextBudget.COMPACT_AT)
         put("retainRatio", ContextBudget.RETAIN)
         put("summarizationModel", ContextBudget.SUMMARIZER_MODEL)
+        // Pin the route too: without it the engine decides on its own, and on a third-party conversation
+        // whose DeepSeek route is missing it would summarize with the (expensive) conversation model.
+        summarizerProvider?.let { put("summarizationProvider", it) }
         putJsonArray("modelPolicies") {
             active.forEach { p -> p.models.forEach { m -> addJsonObject { put("provider", p.id); put("model", m); put("headroomTokens", p.limitsOf(m).compactionHeadroom) } } }
         }

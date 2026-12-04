@@ -50,6 +50,7 @@ import io.github.jackwener.dsh.core.designsystem.pressable
 import io.github.jackwener.dsh.core.designsystem.Chevron
 import io.github.jackwener.dsh.core.session.Block
 import io.github.jackwener.dsh.core.session.AUTO_CONTINUE
+import io.github.jackwener.dsh.core.session.COMPACTION
 import io.github.jackwener.dsh.core.session.NETWORK_WAIT
 import io.github.jackwener.dsh.core.session.USER_CONTINUE
 import io.github.jackwener.dsh.core.session.MODEL_SWITCH
@@ -253,6 +254,12 @@ fun NoticeRow(b: Block.Notice) {
     val c = Dsh.colors
     // A continuation notice whose continuation has started is history, not a warning.
     val text = when {
+        b.kind == COMPACTION -> {
+            // "消息数:tokens" from Projection: how much of the transcript the summary replaced.
+            val n = b.text.substringBefore(':').toIntOrNull() ?: 0
+            val t = b.text.substringAfter(':', "").toLongOrNull() ?: 0L
+            stringResource(R.string.compaction_notice, n, if (t >= 1000) "${t / 1000}K" else "$t")
+        }
         b.kind == AUTO_CONTINUE -> stringResource(R.string.auto_continue_notice)
         b.kind == USER_CONTINUE -> stringResource(R.string.user_continue_notice)
         b.kind == MODEL_SWITCH -> stringResource(R.string.model_switched_notice, b.text)
@@ -262,7 +269,7 @@ fun NoticeRow(b: Block.Notice) {
         else -> stringResource(if (b.kind == NETWORK_WAIT) R.string.network_resumed else R.string.engine_resumed)
     }
     // History, not a warning: a continuation that started, a model or working-directory switch.
-    val quiet = b.resumed || b.kind == MODEL_SWITCH || b.kind == WORKDIR_CHANGE
+    val quiet = b.resumed || b.kind == MODEL_SWITCH || b.kind == WORKDIR_CHANGE || b.kind == COMPACTION
     Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(if (quiet) c.labelTertiary else c.warn))
         Spacer(Modifier.width(8.dp))
