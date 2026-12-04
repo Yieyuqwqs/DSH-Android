@@ -86,7 +86,6 @@ fun MicButton(voice: VoiceInput) {
             pressed = false
         }
     }, contentAlignment = Alignment.Center) {
-    }, contentAlignment = Alignment.Center) {
         if (listening != null) Box(Modifier.size(40.dp).scale(0.8f + 0.2f * level).clip(CircleShape).background(c.businessTertiary))
         Box(Modifier.size(36.dp).clip(CircleShape).background(if (listening != null) c.info else c.selector),
             contentAlignment = Alignment.Center) {
