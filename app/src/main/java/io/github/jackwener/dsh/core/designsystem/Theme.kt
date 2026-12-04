@@ -19,6 +19,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,9 +31,14 @@ private fun style(size: Int, line: Int, weight: Int = 400, family: FontFamily = 
 
 /**
  * The editorial serif Claude titles its pages with (Copernicus / Tiempos Headline). Those faces are
- * licensed, so the platform serif (Noto Serif) stands in: same warm, book-ish voice.
+ * licensed; Source Serif 4 (OFL) stands in: same warm, book-ish voice, bundled at ~190 KB a weight.
+ * It covers Latin only, so Chinese text keeps the platform serif/sans it already had.
  */
-val SerifFamily: FontFamily = FontFamily.Serif
+val SerifFamily: FontFamily = FontFamily(
+    Font(io.github.jackwener.dsh.R.font.source_serif_4_regular, FontWeight.Normal),
+    Font(io.github.jackwener.dsh.R.font.source_serif_4_medium, FontWeight.Medium),
+    Font(io.github.jackwener.dsh.R.font.source_serif_4_semibold, FontWeight.SemiBold),
+)
 
 /** dsh `--dsw-font-*` scale plus the markdown/code tokens (docs/design-tokens.md). */
 object DshType {
