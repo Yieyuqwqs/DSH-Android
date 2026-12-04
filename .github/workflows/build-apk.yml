@@ -16,9 +16,26 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Assemble debug APK
+      # The Node engine + native libraries are not in the source tree: upstream builds them with
+      # native/build.sh + js/build-engine.sh and ships them inside the release APK. Reuse that
+      # release instead of rebuilding Node for Android on a CI runner.
+      - name: Engine from the official release APK
         run: |
-          ./gradlew :app:assembleDebug --no-daemon || ./gradlew :app:assembleDebug --no-daemon
+          set -e
+          curl -sSL -o official.apk \
+            https://github.com/jackwener/DSH-Android/releases/download/v0.3.11/DSH-Android-v0.3.11-arm64.apk
+          mkdir -p off toolchains/out/jniLibs/arm64-v8a toolchains/out/engine toolchains/out/third-party/assets
+          unzip -o -q official.apk -d off
+          for lib in libnode.so libdshengine.so libdshnode.so libc++_shared.so librg.so libdsh_pty.so libdsh_flock.so; do
+            cp "off/lib/arm64-v8a/$lib" "toolchains/out/jniLibs/arm64-v8a/$lib"
+          done
+          cp off/assets/engine.zip off/assets/engine.sha256 off/assets/engine-version.txt off/assets/size-report.txt toolchains/out/engine/
+          cp -r off/assets/sherpa-onnx off/assets/mlkit-google-ocr-models toolchains/out/engine/
+          cp -r off/assets/shizuku toolchains/out/third-party/assets/
+          du -sh toolchains/out/jniLibs/arm64-v8a toolchains/out/engine
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug -Pdsh.fetchShizuku=false --no-daemon || ./gradlew :app:assembleDebug -Pdsh.fetchShizuku=false --no-daemon
 
       - uses: actions/upload-artifact@v4
         if: always()

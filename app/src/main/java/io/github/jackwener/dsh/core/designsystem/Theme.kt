@@ -87,6 +87,8 @@ object Radius {
     val lg = RoundedCornerShape(12.dp)
     val xl = RoundedCornerShape(16.dp)
     val panel = RoundedCornerShape(20.dp)
+    /** The composer card's radius (Claude's input box). */
+    val xxl = RoundedCornerShape(24.dp)
     /** Claude's pill: fully rounded chips, pills and the circular send button. */
     val pill = RoundedCornerShape(percent = 50)
 }

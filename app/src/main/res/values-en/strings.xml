@@ -1112,4 +1112,10 @@
     <string name="ds_prices">Model prices</string>
     <string name="ds_prices_unset">Not set</string>
     <string name="ds_prices_desc">For the conversation\'s cost estimate (Usage): copy them from the official pricing page. Requests are unchanged.</string>
+    <string name="greet_morning">Good morning</string>
+    <string name="greet_afternoon">Good afternoon</string>
+    <string name="greet_evening">Good evening</string>
+    <string name="greet_late">Still up?</string>
+    <string name="greet_friday">Happy Friday</string>
+    <string name="greet_weekend">Enjoy the weekend</string>
 </resources>

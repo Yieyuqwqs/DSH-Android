@@ -366,8 +366,8 @@ fun Composer(
     val slash = SlashCommands.query(state.text)?.let { q -> commands.filter { SlashCommands.matches(q, it.id, it.label) } }.orEmpty()
 
     Column(
-        // Claude composer: a flat 16 dp card on the canvas with a warm hairline, no drop shadow.
-        modifier.fillMaxWidth().elevated(Radius.xl, c.borderL2, 2.dp).clip(Radius.xl).background(c.inputMajor).padding(top = 8.dp),
+        // Claude composer: a flat 24 dp card on the canvas with a warm hairline, no drop shadow.
+        modifier.fillMaxWidth().elevated(Radius.xxl, c.borderL2, 2.dp).clip(Radius.xxl).background(c.inputMajor).padding(top = 8.dp),
     ) {
         if (slash.isNotEmpty()) Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 2.dp)) {
             slash.forEach { cmd -> MenuItem(cmd.label, { state.text = ""; cmd.run() }, cmd.icon, cmd.description) }
@@ -428,8 +428,8 @@ fun Composer(
         val narrow = maxWidth < 400.dp
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(c.selector).pressable({ if (settled()) plusOpen = true }, CircleShape), contentAlignment = Alignment.Center) {
-                    DIcon(R.drawable.dsw_plus_outline, size = 14.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.plus_hint))
+                Box(Modifier.size(36.dp).clip(CircleShape).background(c.selector).pressable({ if (settled()) plusOpen = true }, CircleShape), contentAlignment = Alignment.Center) {
+                    DIcon(R.drawable.dsw_plus_outline, size = 16.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.plus_hint))
                 }
                 DMenu(plusOpen, { plusOpen = false }) {
                     commands.forEachIndexed { i, cmd ->
@@ -576,10 +576,11 @@ private fun effortDesc(e: Effort) = when (e) {
     Effort.High -> R.string.effort_high_desc; Effort.Max -> R.string.effort_max_desc
 }
 
-/** Composer chip: height 28, R8, 13/20 weight 500 secondary, 14 dp icon + chevron. */
+/** Composer chip, Claude style: a cream pill, 32 dp tall, 13/20 weight 500, 14 dp icon + chevron. */
 @Composable
 private fun Chip(@DrawableRes icon: Int, label: String?, onClick: () -> Unit, description: String, tint: Color, background: Color) {
-    Row(Modifier.heightIn(min = 28.dp).clip(Radius.sm).background(background).pressable(onClick, Radius.sm)
+    val c = Dsh.colors
+    Row(Modifier.heightIn(min = 32.dp).clip(Radius.pill).background(if (background == Color.Transparent) c.selector else background).pressable(onClick, Radius.pill)
         .semantics(mergeDescendants = true) { contentDescription = description }.padding(start = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         DIcon(icon, size = 14.dp, tint = tint)
         if (label != null) {
@@ -597,17 +598,17 @@ fun SendButton(running: Boolean, empty: Boolean, onSend: () -> Unit, onStop: () 
     val stop = running && empty
     val enabled = stop || !empty
     val label = stringResource(if (stop) R.string.stop_generating else R.string.send_message)
-    Box(Modifier.size(34.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape).background(c.info)
+    Box(Modifier.size(40.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape).background(c.labelPrimary)
         .pressable({ if (stop) onStop() else if (!empty) onSend() }, CircleShape, enabled)
         .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(16.dp)) {
             if (stop) {
-                drawRoundRect(Color.White, topLeft = Offset(3.dp.toPx(), 3.dp.toPx()), size = Size(10.dp.toPx(), 10.dp.toPx()), cornerRadius = CornerRadius(3.dp.toPx()))
+                drawRoundRect(c.labelOnPrimary, topLeft = Offset(3.dp.toPx(), 3.dp.toPx()), size = Size(10.dp.toPx(), 10.dp.toPx()), cornerRadius = CornerRadius(3.dp.toPx()))
             } else {
                 val w = 1.6.dp.toPx(); val cx = size.width / 2; val top = 1.5.dp.toPx(); val bottom = size.height - 1.5.dp.toPx()
-                drawLine(Color.White, Offset(cx, top + w / 2), Offset(cx, bottom), w, StrokeCap.Round)
-                drawLine(Color.White, Offset(cx, top), Offset(cx - 5.dp.toPx(), top + 5.dp.toPx()), w, StrokeCap.Round)
-                drawLine(Color.White, Offset(cx, top), Offset(cx + 5.dp.toPx(), top + 5.dp.toPx()), w, StrokeCap.Round)
+                drawLine(c.labelOnPrimary, Offset(cx, top + w / 2), Offset(cx, bottom), w, StrokeCap.Round)
+                drawLine(c.labelOnPrimary, Offset(cx, top), Offset(cx - 5.dp.toPx(), top + 5.dp.toPx()), w, StrokeCap.Round)
+                drawLine(c.labelOnPrimary, Offset(cx, top), Offset(cx + 5.dp.toPx(), top + 5.dp.toPx()), w, StrokeCap.Round)
             }
         }
     }

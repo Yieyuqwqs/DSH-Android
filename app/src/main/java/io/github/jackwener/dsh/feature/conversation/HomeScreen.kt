@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
@@ -57,6 +58,7 @@ import io.github.jackwener.dsh.core.designsystem.IconBtn
 import io.github.jackwener.dsh.core.designsystem.Segmented
 import io.github.jackwener.dsh.core.designsystem.Tag
 import io.github.jackwener.dsh.core.designsystem.Tone
+import io.github.jackwener.dsh.core.designsystem.pressable
 import io.github.jackwener.dsh.core.designsystem.Whale
 import io.github.jackwener.dsh.core.session.Conversation
 import io.github.jackwener.dsh.core.session.SessionLive
@@ -144,7 +146,7 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
     CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || waitingOnUser)) {
     Column(Modifier.fillMaxSize().background(c.bgBase).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(R.drawable.dsw_panel_left_outline, onMenu, size = 40.dp, iconSize = 18.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.open_sidebar))
+            Hamburger(onMenu)
             Text(if (empty) "" else live.title.ifBlank { conv.turns.firstOrNull()?.user?.text?.lineSequence()?.firstOrNull() ?: stringResource(R.string.new_session) },
                 Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.s14m, color = c.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Remote mode (#51): which computer this conversation runs on, and its link.
@@ -160,6 +162,8 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
             }
             // Nothing to leave on the empty home, so no 新会话 there.
             if (!empty) IconBtn(R.drawable.dsw_new_chat_outline, { vm.newSession(null) }, size = 40.dp, iconSize = 18.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.new_session))
+            // Claude puts the account in the corner of an untouched home.
+            if (empty) IconBtn(R.drawable.dsw_user_outline, { onSettings(null) }, size = 40.dp, iconSize = 20.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.settings))
         }
         val agentDisplay by vm.agentDisplay.collectAsStateWithLifecycle()
         agentDisplay?.takeIf { live.running }?.let { AgentPreview(vm, it) }
@@ -192,31 +196,48 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
 }
 
 /**
- * The opening lines of the empty state. One is drawn each time the hero enters composition — opening
- * the app or starting a new session — so the home screen greets you differently every time.
+ * Claude's opening line, drawn once each time the hero enters composition: the weekday when it is one
+ * worth naming (周五快乐 / 周末愉快), otherwise the time of day. Both are in the pool when they apply,
+ * so the line still changes between openings.
  */
-private val HeroGreetings = listOf(
-    R.string.hero_title_1, R.string.hero_title_2, R.string.hero_title_3, R.string.hero_title_4,
-    R.string.hero_title_5, R.string.hero_title_6, R.string.hero_title_7, R.string.hero_title_8,
-)
+@Composable
+private fun emptyGreeting(): String {
+    val now = java.util.Calendar.getInstance()
+    val dow = now.get(java.util.Calendar.DAY_OF_WEEK)
+    val hour = now.get(java.util.Calendar.HOUR_OF_DAY)
+    val pool = buildList {
+        when (dow) {
+            java.util.Calendar.FRIDAY -> add(R.string.greet_friday)
+            java.util.Calendar.SATURDAY, java.util.Calendar.SUNDAY -> add(R.string.greet_weekend)
+        }
+        add(when (hour) {
+            in 5..10 -> R.string.greet_morning
+            in 11..17 -> R.string.greet_afternoon
+            in 18..22 -> R.string.greet_evening
+            else -> R.string.greet_late
+        })
+    }
+    val pick = remember { pool.random() }
+    return stringResource(pick)
+}
 
-/** Empty state (Claude layout): the whale above a rotating serif greeting, composer below. */
+/** Empty state (Claude layout): the whale and the greeting in the middle, the composer docked at the bottom. */
 @Composable
 private fun EmptyHero(vm: HomeViewModel, composer: ComposerState, settings: Settings, live: SessionLive, conv: Conversation, onAutomation: () -> Unit, onSettings: (String?) -> Unit) {
     val c = Dsh.colors
-    val greeting = remember { HeroGreetings.random() }
-    Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 32.dp),
-        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Whale(width = 44.dp, tint = c.deepDiving)
-        Spacer(Modifier.height(20.dp))
-        Text(stringResource(greeting), Modifier.padding(horizontal = 36.dp), style = DshType.display26,
+    Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.weight(1f))
+        Whale(width = 58.dp, tint = c.deepDiving)
+        Spacer(Modifier.height(16.dp))
+        Text(emptyGreeting(), Modifier.padding(horizontal = 36.dp), style = DshType.l20,
             color = c.labelPrimary, textAlign = TextAlign.Center)
         // Remote mode (#51): the new conversation runs on this computer.
         val remote by vm.remote.collectAsStateWithLifecycle()
         remote?.host?.let { h ->
             Text(stringResource(R.string.remote_hero, h.name), Modifier.padding(top = 8.dp), style = DshType.xs13, color = c.labelTertiary)
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.weight(1f))
         ComposerSlot(vm, composer, settings, live, conv, hero = true, onAutomation = onAutomation, onManageModes = { onSettings("Modes") })
     }
 }
@@ -346,5 +367,16 @@ fun ComposerSlot(vm: ConversationController, composer: ComposerState, settings: 
             voice = voice,
             remoteLabel = remote?.label,
         )
+    }
+}
+
+/** The ☰ at the top left: three short rounded bars, as on Claude's home screen. */
+@Composable
+private fun Hamburger(onClick: () -> Unit) {
+    val tint = Dsh.colors.labelPrimary
+    Box(Modifier.width(40.dp).height(40.dp).pressable(onClick, CircleShape), contentAlignment = Alignment.Center) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(3) { Box(Modifier.width(16.dp).height(1.5.dp).background(tint, RoundedCornerShape(1.dp))) }
+        }
     }
 }

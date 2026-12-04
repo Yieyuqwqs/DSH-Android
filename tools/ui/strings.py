@@ -528,6 +528,13 @@ S = [
 ("web_search_needs_key", "需要 DeepSeek API Key", "Needs a DeepSeek API key"),
 ("web_search_off_desc", "当前选用第三方模型。联网搜索由 DeepSeek 提供，需要 DeepSeek API Key；网页读取不受影响。", "A third-party model is selected. Web search is provided by DeepSeek and needs a DeepSeek API key; reading web pages still works."),
 ("rule_missing", "这个自动化任务已不存在", "This automation no longer exists"),
+# Empty-state greeting (Claude's "周五快乐" line): weekday first, then the time of day.
+("greet_morning", "早上好", "Good morning"),
+("greet_afternoon", "下午好", "Good afternoon"),
+("greet_evening", "晚上好", "Good evening"),
+("greet_late", "夜深了", "Still up?"),
+("greet_friday", "周五快乐", "Happy Friday"),
+("greet_weekend", "周末愉快", "Enjoy the weekend"),
 ]
 def esc(s):
     s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace("'", "\\'").replace('"', '\\"')

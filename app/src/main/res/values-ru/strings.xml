@@ -1110,4 +1110,10 @@
     <string name="ds_prices">Цены моделей</string>
     <string name="ds_prices_unset">Не заданы</string>
     <string name="ds_prices_desc">Для оценки стоимости разговора (Расход): перенесите их со страницы официальных цен. Запросы не меняются.</string>
+    <string name="greet_morning">Доброе утро</string>
+    <string name="greet_afternoon">Добрый день</string>
+    <string name="greet_evening">Добрый вечер</string>
+    <string name="greet_late">Поздний вечер</string>
+    <string name="greet_friday">С пятницей</string>
+    <string name="greet_weekend">Хороших выходных</string>
 </resources>
