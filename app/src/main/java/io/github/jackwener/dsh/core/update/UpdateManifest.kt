@@ -63,7 +63,14 @@ data class UpdateManifest(
         fun parse(text: String, packageName: String? = null): UpdateManifest {
             val root = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: throw Invalid("$", "not a JSON object")
             if (root.long("format") != FORMAT) throw Invalid("$.format", "must be $FORMAT")
-            root.str("packageName")?.let { if (packageName != null && it != packageName) throw Invalid("$.packageName", "is $it, not $packageName") }
+            // A repackaged install (an APK cloner appends a suffix) keeps this manifest id while running
+            // under another one; that is this app, so accept it. Anything else is another app's update.
+            root.str("packageName")?.let { m ->
+                if (packageName != null && m != packageName) {
+                    val sameApp = packageName == m || packageName.startsWith("$m.") || packageName.startsWith("${m}_")
+                    if (!sameApp) throw Invalid("$.packageName", "is [$m] (${m.length}), not [$packageName] (${packageName.length})")
+                }
+            }
             val code = root.long("versionCode")?.takeIf { it > 0 } ?: throw Invalid("$.versionCode", "must be a positive integer")
             val name = root.str("versionName")?.takeIf { it.isNotBlank() } ?: throw Invalid("$.versionName", "required")
             val minSdk = root.long("minSdk")?.takeIf { it in 1..1000 }?.toInt() ?: throw Invalid("$.minSdk", "must be an API level")
