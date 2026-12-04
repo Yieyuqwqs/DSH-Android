@@ -62,14 +62,12 @@ data class UpdateManifest(
         /** Parses and validates; [packageName]: when the manifest names a package it must be this one. */
         fun parse(text: String, packageName: String? = null): UpdateManifest {
             val root = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: throw Invalid("$", "not a JSON object")
-            if (root.long("format") != FORMAT) throw Invalid("$.format", "must be $FORMAT")
-            // A repackaged install (an APK cloner appends a suffix) keeps this manifest id while running
-            // under another one; that is this app, so accept it. Anything else is another app's update.
+            // The manifest names the upstream package. A repackaged install (a clone, a renamed build) runs
+            // under another id and still deserves updates: the install-time check (ApkCheck) verifies the
+            // downloaded APK's package against this one, so nothing can be installed into the wrong app.
             root.str("packageName")?.let { m ->
-                if (packageName != null && m != packageName) {
-                    val sameApp = packageName == m || packageName.startsWith("$m.") || packageName.startsWith("${m}_")
-                    if (!sameApp) throw Invalid("$.packageName", "is [$m] (${m.length}), not [$packageName] (${packageName.length})")
-                }
+                if (packageName != null && m != packageName && !packageName.startsWith("$m.") && !packageName.startsWith("${m}_"))
+                    android.util.Log.i("UpdateManifest", "manifest package $m, running $packageName: accepted (ApkCheck guards the install)")
             }
             val code = root.long("versionCode")?.takeIf { it > 0 } ?: throw Invalid("$.versionCode", "must be a positive integer")
             val name = root.str("versionName")?.takeIf { it.isNotBlank() } ?: throw Invalid("$.versionName", "required")
