@@ -69,6 +69,14 @@
     <string name="dur_sep">""</string>
     <string name="date_md">%1$d月%2$d日</string>
     <string name="hero_title">探索未至之境</string>
+    <string name="hero_title_1">今天想做点什么？</string>
+    <string name="hero_title_2">探索未至之境</string>
+    <string name="hero_title_3">说一句话，剩下的交给我</string>
+    <string name="hero_title_4">让手机替你跑一趟</string>
+    <string name="hero_title_5">有什么需要帮忙的？</string>
+    <string name="hero_title_6">从一个小任务开始</string>
+    <string name="hero_title_7">我来操作这台手机</string>
+    <string name="hero_title_8">想让它做什么？</string>
     <string name="composer_hint">发消息或创建任务，/ 调用指令</string>
     <string name="composer_hint_hero">描述你想让手机做的事，/ 调用指令</string>
     <string name="plus_hint">添加文件或调用指令</string>

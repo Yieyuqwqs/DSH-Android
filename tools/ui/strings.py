@@ -57,6 +57,15 @@ S = [
 ("date_md", "%1$d月%2$d日", "%1$d/%2$d"),
 # hero / composer
 ("hero_title", "探索未至之境", "Into the Unknown"),
+# The empty-state greeting pool: one line is drawn each time the hero opens (HomeScreen.HeroGreetings).
+("hero_title_1", "今天想做点什么？", "What would you like to do today?"),
+("hero_title_2", "探索未至之境", "Into the unknown"),
+("hero_title_3", "说一句话，剩下的交给我", "Say the word, I'll handle the rest"),
+("hero_title_4", "让手机替你跑一趟", "Let the phone do the legwork"),
+("hero_title_5", "有什么需要帮忙的？", "What can I help with?"),
+("hero_title_6", "从一个小任务开始", "Start with something small"),
+("hero_title_7", "我来操作这台手机", "I'll drive this phone"),
+("hero_title_8", "想让它做什么？", "What should it do?"),
 ("composer_hint", "发消息或创建任务，/ 调用指令", "Message or run a task, / commands"),
 ("composer_hint_hero", "描述你想让手机做的事，/ 调用指令", "Describe what you want your phone to do, / commands"),
 ("plus_hint", "添加文件或调用指令", "Add files or run commands"),

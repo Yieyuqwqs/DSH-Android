@@ -191,18 +191,26 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
     }
 }
 
-/** dsh EmptyHero: centered whale + 探索未至之境 + 预览版 pill, composer below. No suggestion chips. */
+/**
+ * The opening lines of the empty state. One is drawn each time the hero enters composition — opening
+ * the app or starting a new session — so the home screen greets you differently every time.
+ */
+private val HeroGreetings = listOf(
+    R.string.hero_title_1, R.string.hero_title_2, R.string.hero_title_3, R.string.hero_title_4,
+    R.string.hero_title_5, R.string.hero_title_6, R.string.hero_title_7, R.string.hero_title_8,
+)
+
+/** Empty state (Claude layout): the whale above a rotating serif greeting, composer below. */
 @Composable
 private fun EmptyHero(vm: HomeViewModel, composer: ComposerState, settings: Settings, live: SessionLive, conv: Conversation, onAutomation: () -> Unit, onSettings: (String?) -> Unit) {
     val c = Dsh.colors
+    val greeting = remember { HeroGreetings.random() }
     Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 32.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Whale(width = 34.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.hero_title), style = DshType.xl24.copy(fontSize = DshType.xl24.fontSize * 1.08f, fontWeight = androidx.compose.ui.text.font.FontWeight(500)),
-                color = c.labelPrimary, textAlign = TextAlign.Center)
-        }
+        Whale(width = 44.dp, tint = c.deepDiving)
+        Spacer(Modifier.height(20.dp))
+        Text(stringResource(greeting), Modifier.padding(horizontal = 36.dp), style = DshType.display26,
+            color = c.labelPrimary, textAlign = TextAlign.Center)
         // Remote mode (#51): the new conversation runs on this computer.
         val remote by vm.remote.collectAsStateWithLifecycle()
         remote?.host?.let { h ->

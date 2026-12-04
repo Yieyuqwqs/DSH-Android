@@ -43,13 +43,13 @@ fun SwimmingWhale(width: Dp = 14.dp, tint: Color = Dsh.colors.deepDiving) {
     Whale(Modifier.wrapContentSize().graphicsLayer { translationY = bob * 1.2f * density; rotationZ = bob * 6f }, width, tint)
 }
 
-/** Sidebar brand row: whale + wordmark. */
+/** Sidebar brand row: the DeepSeek whale (brand mark, unchanged) + an editorial serif wordmark. */
 @Composable
 fun Wordmark(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Whale(width = 24.dp)
         Spacer(Modifier.width(8.dp))
-        Text("deepseek", style = DshType.l20.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight(600), letterSpacing = (-0.2).sp), color = Dsh.colors.labelPrimary)
+        Text("DeepSeek", style = DshType.display22.copy(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight(500)), color = Dsh.colors.labelPrimary)
         Spacer(Modifier.width(5.dp))
         Text("HARNESS", style = DshType.xxxs11m.copy(letterSpacing = 1.sp), color = Dsh.colors.labelTertiary)
     }

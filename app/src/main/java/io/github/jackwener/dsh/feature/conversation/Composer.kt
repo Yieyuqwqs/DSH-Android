@@ -366,7 +366,8 @@ fun Composer(
     val slash = SlashCommands.query(state.text)?.let { q -> commands.filter { SlashCommands.matches(q, it.id, it.label) } }.orEmpty()
 
     Column(
-        modifier.fillMaxWidth().elevated(Radius.panel, c.borderL2, 8.dp).clip(Radius.panel).background(c.inputMajor).padding(top = 8.dp),
+        // Claude composer: a flat 16 dp card on the canvas with a warm hairline, no drop shadow.
+        modifier.fillMaxWidth().elevated(Radius.xl, c.borderL2, 2.dp).clip(Radius.xl).background(c.inputMajor).padding(top = 8.dp),
     ) {
         if (slash.isNotEmpty()) Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 2.dp)) {
             slash.forEach { cmd -> MenuItem(cmd.label, { state.text = ""; cmd.run() }, cmd.icon, cmd.description) }

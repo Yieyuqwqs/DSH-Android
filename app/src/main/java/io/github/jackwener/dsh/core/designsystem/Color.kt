@@ -6,7 +6,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Ported from DeepSeek Harness ui-theme design-platform.css (docs/design-tokens.md).
+// Ported from Claude's design language (warm cream canvas, clay accent, editorial serif) onto the
+// DSH alias palette. The token names are unchanged so every feature keeps reading `Dsh.colors`.
+//   canvas #FAF9F5 · surface-soft #F5F0E8 · surface-card #EFE9DE · cream-strong #E8E0D2
+//   ink #141413 · body #3D3D3A · muted #6C6A64 · muted-soft #8E8B82 · hairline #E6DFD8
+//   clay #CC785C · clay-active #A9583E · teal #5DB8A6 · amber #E8A55A · success #5DB872 · error #C64545
+// The DeepSeek whale stays the brand mark (see Brand.kt): only the palette changes.
 
 /** The DSH alias palette. Feature code reads these through [Dsh.colors]; M3 roles are derived from them. */
 @Immutable
@@ -81,63 +86,63 @@ data class DshColors(
 
 val LightDsh = DshColors(
     isDark = false,
-    labelPrimary = Color(0xFF0F1115), labelSecondary = Color(0xFF61666B), labelTertiary = Color(0xFF81858C), labelCaption = Color(0xFFADB2B8),
-    labelDimmed = Color(0xFFE1E5EE), labelOnPrimary = Color(0xFFFFFFFF), labelShimmer = Color(0x4D000000),
-    deepDiving = Color(0xFF345EBA), deepDivingShimmer = Color(0xFF243D80), link = Color(0xFF4176E6), menuIcon = Color(0xFF353638),
-    bgBase = Color(0xFFFFFFFF), bgLayer1 = Color(0xFFFFFFFF), bgLayer2 = Color(0xFFFFFFFF), bgLayer3 = Color(0xFFFFFFFF),
-    bgModule = Color(0xFFF5F6F7), bgSkeleton = Color(0x0A000000), sidebar = Color(0xFFF9FAFB), sidebarActive = Color(0xFFEBEEF2),
-    bubble = Color(0xFFEDF3FE), inputMajor = Color(0xFFFFFFFF), selector = Color(0xFFF5F6F7),
-    codeBlock = Color(0xFFF9FAFB), codeBanner = Color(0xFFF9FAFB), inlineCode = Color(0xFFFAFAFA), menuFill = Color(0xF0F8F9FA),
-    toastBg = Color(0xFF353638),
-    borderL1 = Color(0x0A000000), borderL2 = Color(0x1A000000), borderL3 = Color(0x1F000000), borderL4 = Color(0x29000000),
-    brandPrimary = Color(0xFF0F1115), buttonPrimaryDimmed = Color(0xFFEBEEF2), info = Color(0xFF4176E6), floating = Color(0xFFFFFFFF),
-    hover = Color(0x0F263148), pressed = Color(0x1A263148), hoverSolid = Color(0xFFF1F3F5), hoverDanger = Color(0x0DEC1313),
-    switchThumbOff = Color(0xFFFFFFFF), business = Color(0xFF4176E6), businessTertiary = Color(0xFFE4EDFD),
-    error = Color(0xFFEC1313), errorSecondary = Color(0xFFF25A5A), success = Color(0xFF22C55E), successSecondary = Color(0xFF4ED17E),
-    successTertiary = Color(0xFFE6FAED), warn = Color(0xFFF59E0B), warnSecondary = Color(0xFFF7AD31), warnLabel = Color(0xFFDD8629),
-    warnTertiary = Color(0xFFFEF5E7), amber = Color(0xFFDD8629), idle = Color(0xFFD4D4D4),
-    diffAdded = Color(0x1422C55E), diffDeleted = Color(0x14EC1313), scrim = Color(0x3D000000),
-    kindSystem = Color(0xFFADB2B8), kindTools = Color(0xFFA78BFA), kindMessages = Color(0xFF4D93F8),
+    labelPrimary = Color(0xFF141413), labelSecondary = Color(0xFF6C6A64), labelTertiary = Color(0xFF8E8B82), labelCaption = Color(0xFFA09D96),
+    labelDimmed = Color(0xFFE8E0D2), labelOnPrimary = Color(0xFFFFFFFF), labelShimmer = Color(0x4D141413),
+    deepDiving = Color(0xFFA9583E), deepDivingShimmer = Color(0xFF8A4530), link = Color(0xFFA9583E), menuIcon = Color(0xFF3D3D3A),
+    bgBase = Color(0xFFFAF9F5), bgLayer1 = Color(0xFFFAF9F5), bgLayer2 = Color(0xFFFFFFFF), bgLayer3 = Color(0xFFFFFFFF),
+    bgModule = Color(0xFFF5F0E8), bgSkeleton = Color(0x0F141413), sidebar = Color(0xFFF5F0E8), sidebarActive = Color(0xFFE8E0D2),
+    bubble = Color(0xFFEFE9DE), inputMajor = Color(0xFFFFFFFF), selector = Color(0xFFF5F0E8),
+    codeBlock = Color(0xFFF5F0E8), codeBanner = Color(0xFFEFE9DE), inlineCode = Color(0xFFEFE9DE), menuFill = Color(0xF0FAF9F5),
+    toastBg = Color(0xFF252523),
+    borderL1 = Color(0x0F141413), borderL2 = Color(0x1A141413), borderL3 = Color(0x26141413), borderL4 = Color(0x33141413),
+    brandPrimary = Color(0xFFCC785C), buttonPrimaryDimmed = Color(0xFFE6DFD8), info = Color(0xFFCC785C), floating = Color(0xFFFFFFFF),
+    hover = Color(0x0F141413), pressed = Color(0x1A141413), hoverSolid = Color(0xFFF5F0E8), hoverDanger = Color(0x14C64545),
+    switchThumbOff = Color(0xFFFFFFFF), business = Color(0xFFCC785C), businessTertiary = Color(0xFFF5E3DC),
+    error = Color(0xFFC64545), errorSecondary = Color(0xFFD96A6A), success = Color(0xFF5DB872), successSecondary = Color(0xFF7FCB90),
+    successTertiary = Color(0xFFE7F4EA), warn = Color(0xFFD4A017), warnSecondary = Color(0xFFE8A55A), warnLabel = Color(0xFFB07E12),
+    warnTertiary = Color(0xFFFBF3DF), amber = Color(0xFFD4A017), idle = Color(0xFFDAD5C8),
+    diffAdded = Color(0x145DB872), diffDeleted = Color(0x14C64545), scrim = Color(0x40141413),
+    kindSystem = Color(0xFFA09D96), kindTools = Color(0xFF5DB8A6), kindMessages = Color(0xFFE8A55A),
 )
 
 val DarkDsh = DshColors(
     isDark = true,
-    labelPrimary = Color(0xFFF9FAFB), labelSecondary = Color(0xFFCFD3D6), labelTertiary = Color(0xFFADB2B8), labelCaption = Color(0xFF81858C),
-    labelDimmed = Color(0xFF43454A), labelOnPrimary = Color(0xFF0F1115), labelShimmer = Color(0x73FFFFFF),
-    deepDiving = Color(0xFF7D9ADF), deepDivingShimmer = Color(0xFF8ABCFE), link = Color(0xFF7AAAFF), menuIcon = Color(0xFFEBEEF2),
-    bgBase = Color(0xFF151517), bgLayer1 = Color(0xFF232324), bgLayer2 = Color(0xFF2C2C2E), bgLayer3 = Color(0xFF353638),
-    bgModule = Color(0xFF353638), bgSkeleton = Color(0x14FFFFFF), sidebar = Color(0xFF1B1B1C), sidebarActive = Color(0xFF43454A),
-    bubble = Color(0xFF2C2C2E), inputMajor = Color(0xFF2C2C2E), selector = Color(0xFF353638),
-    codeBlock = Color(0xFF1B1B1C), codeBanner = Color(0xFF2C2C2E), inlineCode = Color(0xFF292929), menuFill = Color(0xF0303136),
-    toastBg = Color(0xFF43454A),
-    borderL1 = Color(0x0FFFFFFF), borderL2 = Color(0x1FFFFFFF), borderL3 = Color(0x29FFFFFF), borderL4 = Color(0x33FFFFFF),
-    brandPrimary = Color(0xFFF9FAFB), buttonPrimaryDimmed = Color(0xFF43454A), info = Color(0xFF7AAAFF), floating = Color(0xFF2C2C2E),
-    hover = Color(0x14FFFFFF), pressed = Color(0x24FFFFFF), hoverSolid = Color(0xFF353638), hoverDanger = Color(0x26F25A5A),
-    switchThumbOff = Color(0xFFADB2B8), business = Color(0xFF7AAAFF), businessTertiary = Color(0xFF34415B),
-    error = Color(0xFFF25A5A), errorSecondary = Color(0xFFF25A5A), success = Color(0xFF22C55E), successSecondary = Color(0xFF4ED17E),
-    successTertiary = Color(0xFF233C2C), warn = Color(0xFFF59E0B), warnSecondary = Color(0xFFF7AD31), warnLabel = Color(0xFFDD8629),
-    warnTertiary = Color(0xFF27241F), amber = Color(0xFFDD8629), idle = Color(0xFF545557),
-    diffAdded = Color(0x1F22C55E), diffDeleted = Color(0x1FF25A5A), scrim = Color(0x80000000),
-    kindSystem = Color(0xFFADB2B8), kindTools = Color(0xFFA78BFA), kindMessages = Color(0xFF4D93F8),
+    labelPrimary = Color(0xFFFAF9F5), labelSecondary = Color(0xFFA09D96), labelTertiary = Color(0xFF8E8B82), labelCaption = Color(0xFF6C6A64),
+    labelDimmed = Color(0xFF3D3D3A), labelOnPrimary = Color(0xFF141413), labelShimmer = Color(0x73FAF9F5),
+    deepDiving = Color(0xFFE0A18B), deepDivingShimmer = Color(0xFFEFBBA8), link = Color(0xFFE0A18B), menuIcon = Color(0xFFEBE6DF),
+    bgBase = Color(0xFF1F1E1B), bgLayer1 = Color(0xFF252320), bgLayer2 = Color(0xFF252320), bgLayer3 = Color(0xFF2B2926),
+    bgModule = Color(0xFF2B2926), bgSkeleton = Color(0x14FAF9F5), sidebar = Color(0xFF181715), sidebarActive = Color(0xFF2B2926),
+    bubble = Color(0xFF252320), inputMajor = Color(0xFF252320), selector = Color(0xFF2B2926),
+    codeBlock = Color(0xFF181715), codeBanner = Color(0xFF252320), inlineCode = Color(0xFF252320), menuFill = Color(0xF0252320),
+    toastBg = Color(0xFF3D3D3A),
+    borderL1 = Color(0x0FFAF9F5), borderL2 = Color(0x1FFAF9F5), borderL3 = Color(0x29FAF9F5), borderL4 = Color(0x33FAF9F5),
+    brandPrimary = Color(0xFFFAF9F5), buttonPrimaryDimmed = Color(0xFF3D3D3A), info = Color(0xFFCC785C), floating = Color(0xFF252320),
+    hover = Color(0x14FAF9F5), pressed = Color(0x24FAF9F5), hoverSolid = Color(0xFF2B2926), hoverDanger = Color(0x26C64545),
+    switchThumbOff = Color(0xFF8E8B82), business = Color(0xFFCC785C), businessTertiary = Color(0xFF4A3229),
+    error = Color(0xFFD96A6A), errorSecondary = Color(0xFFE08080), success = Color(0xFF6FCB85), successSecondary = Color(0xFF83D296),
+    successTertiary = Color(0xFF22342A), warn = Color(0xFFE8A55A), warnSecondary = Color(0xFFEFB878), warnLabel = Color(0xFFE8A55A),
+    warnTertiary = Color(0xFF33291B), amber = Color(0xFFE8A55A), idle = Color(0xFF6C6A64),
+    diffAdded = Color(0x1F6FCB85), diffDeleted = Color(0x1FD96A6A), scrim = Color(0x80000000),
+    kindSystem = Color(0xFF8E8B82), kindTools = Color(0xFF5DB8A6), kindMessages = Color(0xFFE8A55A),
 )
 
 internal fun schemeOf(c: DshColors) = if (c.isDark) darkColorScheme(
     primary = c.brandPrimary, onPrimary = c.labelOnPrimary, primaryContainer = c.buttonPrimaryDimmed, onPrimaryContainer = c.labelPrimary,
     secondary = c.business, onSecondary = c.labelOnPrimary, secondaryContainer = c.businessTertiary, onSecondaryContainer = c.labelPrimary,
-    tertiary = Color(0xFF5686FE), background = c.bgBase, onBackground = c.labelPrimary, surface = c.bgBase, onSurface = c.labelPrimary,
+    tertiary = Color(0xFFCC785C), background = c.bgBase, onBackground = c.labelPrimary, surface = c.bgBase, onSurface = c.labelPrimary,
     onSurfaceVariant = c.labelSecondary, surfaceDim = c.sidebar, surfaceContainerLowest = c.bgBase, surfaceContainerLow = c.bgLayer1,
     surfaceContainer = c.bgLayer2, surfaceContainerHigh = c.bgLayer3, surfaceContainerHighest = c.bgModule, surfaceVariant = c.hoverSolid,
-    inverseSurface = c.toastBg, inverseOnSurface = Color.White, inversePrimary = Color(0xFF4176E6), outline = c.borderL4, outlineVariant = c.borderL2,
-    error = c.error, onError = c.labelOnPrimary, errorContainer = Color(0xFF570C0C), onErrorContainer = Color(0xFFFEE2E2), scrim = c.scrim,
+    inverseSurface = c.toastBg, inverseOnSurface = Color(0xFFFAF9F5), inversePrimary = Color(0xFFA9583E), outline = c.borderL4, outlineVariant = c.borderL2,
+    error = c.error, onError = Color(0xFF141413), errorContainer = Color(0xFF4A2020), onErrorContainer = Color(0xFFF7DEDE), scrim = c.scrim,
     surfaceTint = Color.Transparent,
 ) else lightColorScheme(
     primary = c.brandPrimary, onPrimary = c.labelOnPrimary, primaryContainer = c.buttonPrimaryDimmed, onPrimaryContainer = c.labelPrimary,
-    secondary = c.business, onSecondary = Color.White, secondaryContainer = c.businessTertiary, onSecondaryContainer = Color(0xFF0E3074),
-    tertiary = Color(0xFF4176E6), background = c.bgBase, onBackground = c.labelPrimary, surface = c.bgBase, onSurface = c.labelPrimary,
+    secondary = c.business, onSecondary = Color.White, secondaryContainer = c.businessTertiary, onSecondaryContainer = Color(0xFF5C2E1E),
+    tertiary = Color(0xFFA9583E), background = c.bgBase, onBackground = c.labelPrimary, surface = c.bgBase, onSurface = c.labelPrimary,
     onSurfaceVariant = c.labelSecondary, surfaceDim = c.sidebar, surfaceContainerLowest = c.bgBase, surfaceContainerLow = c.bgLayer1,
     surfaceContainer = c.bgLayer2, surfaceContainerHigh = c.bgLayer3, surfaceContainerHighest = c.bgModule, surfaceVariant = c.hoverSolid,
-    inverseSurface = c.toastBg, inverseOnSurface = Color.White, inversePrimary = Color(0xFF7AAAFF), outline = c.borderL4, outlineVariant = c.borderL2,
-    error = c.error, onError = Color.White, errorContainer = Color(0xFFFEE2E2), onErrorContainer = Color(0xFF7F1D1D), scrim = c.scrim,
+    inverseSurface = c.toastBg, inverseOnSurface = Color(0xFFFAF9F5), inversePrimary = Color(0xFFE0A18B), outline = c.borderL4, outlineVariant = c.borderL2,
+    error = c.error, onError = Color.White, errorContainer = Color(0xFFF7DEDE), onErrorContainer = Color(0xFF6E2222), scrim = c.scrim,
     surfaceTint = Color.Transparent,
 )
 

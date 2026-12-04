@@ -28,6 +28,12 @@ import io.github.jackwener.dsh.core.data.ThemeMode
 private fun style(size: Int, line: Int, weight: Int = 400, family: FontFamily = FontFamily.Default) =
     TextStyle(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight), fontFamily = family)
 
+/**
+ * The editorial serif Claude titles its pages with (Copernicus / Tiempos Headline). Those faces are
+ * licensed, so the platform serif (Noto Serif) stands in: same warm, book-ish voice.
+ */
+val SerifFamily: FontFamily = FontFamily.Serif
+
 /** dsh `--dsw-font-*` scale plus the markdown/code tokens (docs/design-tokens.md). */
 object DshType {
     val xl24 = style(24, 32, 600)
@@ -50,11 +56,17 @@ object DshType {
     val mono11 = style(11, 16, family = FontFamily.Monospace)
     val mono12 = style(12, 19, family = FontFamily.Monospace)
     val mono13 = style(13, 20, family = FontFamily.Monospace)
+    /** Claude's display voices: serif headlines, generous line height, slight negative tracking. */
+    val display30 = style(30, 38, 500, SerifFamily).copy(letterSpacing = (-0.4).sp)
+    val display26 = style(26, 34, 500, SerifFamily).copy(letterSpacing = (-0.3).sp)
+    val display22 = style(22, 30, 500, SerifFamily).copy(letterSpacing = (-0.2).sp)
+    /** Serif page title used by settings-style screens (title-lg). */
+    val serifTitle16 = style(16, 24, 500, SerifFamily)
 }
 
 private val M3Typography = Typography(
-    headlineMedium = style(28, 36, 600),
-    headlineSmall = DshType.xl24,
+    headlineMedium = DshType.display26,
+    headlineSmall = DshType.display22,
     titleLarge = DshType.l20,
     titleMedium = DshType.base16m,
     titleSmall = DshType.s14m,
@@ -66,15 +78,17 @@ private val M3Typography = Typography(
     labelSmall = DshType.xxxs11m,
 )
 
-/** dsh radius tiers (docs/ui-radius.md). */
+/** Radius tiers, retuned to Claude's scale (4 / 6 / 8 / 12 / 16, sheets 20). */
 object Radius {
     val xs = RoundedCornerShape(4.dp)
-    val sm = RoundedCornerShape(8.dp)
-    val tile = RoundedCornerShape(10.dp)
-    val md = RoundedCornerShape(12.dp)
-    val lg = RoundedCornerShape(16.dp)
-    val xl = RoundedCornerShape(20.dp)
-    val panel = RoundedCornerShape(28.dp)
+    val sm = RoundedCornerShape(6.dp)
+    val tile = RoundedCornerShape(8.dp)
+    val md = RoundedCornerShape(10.dp)
+    val lg = RoundedCornerShape(12.dp)
+    val xl = RoundedCornerShape(16.dp)
+    val panel = RoundedCornerShape(20.dp)
+    /** Claude's pill: fully rounded chips, pills and the circular send button. */
+    val pill = RoundedCornerShape(percent = 50)
 }
 
 private val M3Shapes = Shapes(extraSmall = Radius.xs, small = Radius.sm, medium = Radius.md, large = Radius.lg, extraLarge = Radius.panel)

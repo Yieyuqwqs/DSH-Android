@@ -69,6 +69,14 @@
     <string name="dur_sep">""</string>
     <string name="date_md">%1$d.%2$d</string>
     <string name="hero_title">Исследуй неизведанное</string>
+    <string name="hero_title_1">Чем займёмся сегодня?</string>
+    <string name="hero_title_2">Исследуй неизведанное</string>
+    <string name="hero_title_3">Скажи слово — остальное я возьму на себя</string>
+    <string name="hero_title_4">Пусть телефон поработает за тебя</string>
+    <string name="hero_title_5">Чем могу помочь?</string>
+    <string name="hero_title_6">Начни с небольшой задачи</string>
+    <string name="hero_title_7">Я буду управлять этим телефоном</string>
+    <string name="hero_title_8">Что он должен сделать?</string>
     <string name="composer_hint">Напиши сообщение или создай задачу, / — вызов команд</string>
     <string name="composer_hint_hero">Опиши, что должен сделать телефон, / — вызов команд</string>
     <string name="plus_hint">Добавить файл или вызвать команду</string>
