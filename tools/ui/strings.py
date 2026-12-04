@@ -569,6 +569,7 @@ S = [
 ("ctx_retain_desc", "压缩后仍保留多少原文，其余由摘要代替；必须小于上一项", "How much stays as original text after a compaction; must be below the share above"),
 ("compaction_notice", "已压缩 %1$d 条早期消息 · 约 %2$s tokens", "Compacted %1$d earlier messages · about %2$s tokens"),
 ("hero_pill", "预览版 %1$s · 关于", "Preview %1$s · About"),
+("greet_27", "嗨，早起的鸟儿", "Hello, early bird"),
 ]
 def esc(s):
     s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace("'", "\\'").replace('"', '\\"')

@@ -237,6 +237,7 @@ private val ClaudeGreetings = listOf(
     ClaudeGreeting(R.string.greet_24, from = 6, to = 12),
     ClaudeGreeting(R.string.greet_25, from = 21, to = 6),
     ClaudeGreeting(R.string.greet_26, from = 21, to = 6),
+    ClaudeGreeting(R.string.greet_27, from = 6, to = 12),
 )
 
 /** Picks one line in the current window, once per opening of the hero. */

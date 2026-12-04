@@ -409,9 +409,35 @@ fun Composer(
             stringResource(if (model.isDeepSeek) R.string.images_text_only_deepseek else R.string.images_text_only,
                 if (model.isDeepSeek) modelLabel(model.model) else model.label),
             Modifier.padding(horizontal = 14.dp, vertical = 4.dp), style = DshType.xxs12, color = c.amber)
+        // Claude: the chips appear only while the field is in use (focus or text).
+        val chipsShown = showChips && (editing || state.editor.text.isNotEmpty())
+        // Claude's composer is one row when idle and two when in use: the same three slots,
+        // laid out differently, so the card is never taller than it needs to be.
+        val plusButton: @Composable () -> Unit = {
+            Box {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(c.selector).pressable({ if (settled()) plusOpen = true }, CircleShape), contentAlignment = Alignment.Center) {
+                    DIcon(R.drawable.dsw_plus_outline, size = 16.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.menu_add))
+                }
+                DMenu(plusOpen, { plusOpen = false }) {
+                    commands.forEachIndexed { i, cmd ->
+                        if (i == 0) MenuSectionTitle(stringResource(R.string.menu_add))
+                        if (i > 0 && commands[i - 1].add && !cmd.add) { MenuDivider(); MenuSectionTitle(stringResource(R.string.menu_run)) }
+                        MenuItem(cmd.label, { plusOpen = false; cmd.run() }, cmd.icon, cmd.description)
+                    }
+                }
+            }
+        }
+        val tail: @Composable () -> Unit = {
+            if (voice != null) io.github.jackwener.dsh.feature.voice.MicButton(voice)
+            SendButton(running, state.isEmpty && !canSendEmpty, {
+                if (state.pending > 0) android.widget.Toast.makeText(context, R.string.attachments_loading, android.widget.Toast.LENGTH_SHORT).show()
+                else onSend()
+            }, onStop)
+        }
+        Box(Modifier.fillMaxWidth()) {
         BasicTextField(
             state.editor,
-            Modifier.fillMaxWidth().heightIn(min = if (hero) 52.dp else 36.dp, max = 216.dp).padding(start = 14.dp, end = 8.dp, top = 4.dp).focusRequester(focus).onFocusChanged { editing = it.isFocused },
+            Modifier.fillMaxWidth().heightIn(min = if (hero) 52.dp else 36.dp, max = 216.dp).padding(start = if (chipsShown) 14.dp else 52.dp, end = if (chipsShown) 8.dp else 100.dp, top = 4.dp, bottom = if (chipsShown) 0.dp else 6.dp).focusRequester(focus).onFocusChanged { editing = it.isFocused },
             textStyle = DshType.base16.copy(color = c.labelPrimary),
             cursorBrush = SolidColor(c.business),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -423,27 +449,19 @@ fun Composer(
                     inner()
                 }
             },
-        )
+        // Idle: + and the actions ride on the field's own line, the way Claude's composer looks.
+        if (!chipsShown) {
+            Row(Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 6.dp)) { plusButton() }
+            Row(Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) { tail() }
+        }
+        }
         if (voice != null) io.github.jackwener.dsh.feature.voice.VoiceStrip(voice, toKeyboard)
         Spacer(Modifier.height(10.dp))
-        // Claude: the chips appear only while the field is in use (focus or text).
-        val chipsShown = showChips && (editing || state.editor.text.isNotEmpty())
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         // dsh control-row layout: below ~460 px the permission chip drops its label.
         val narrow = maxWidth < 400.dp
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(c.selector).pressable({ if (settled()) plusOpen = true }, CircleShape), contentAlignment = Alignment.Center) {
-                    DIcon(R.drawable.dsw_plus_outline, size = 16.dp, tint = c.labelPrimary, contentDescription = stringResource(R.string.plus_hint))
-                }
-                DMenu(plusOpen, { plusOpen = false }) {
-                    commands.forEachIndexed { i, cmd ->
-                        if (i == 0) MenuSectionTitle(stringResource(R.string.menu_add))
-                        if (i > 0 && commands[i - 1].add && !cmd.add) { MenuDivider(); MenuSectionTitle(stringResource(R.string.menu_commands)) }
-                        MenuItem(cmd.label, { plusOpen = false; cmd.run() }, cmd.icon, cmd.description)
-                    }
-                }
-            }
+            plusButton()
             if (chipsShown) Box {
                 // Full access is marked by the warn tone; on narrow screens every mode is icon-only.
                 val full = preset == PermissionPreset.Full
@@ -540,11 +558,7 @@ fun Composer(
                 }
             }
             }
-            if (voice != null) io.github.jackwener.dsh.feature.voice.MicButton(voice)
-            SendButton(running, state.isEmpty && !canSendEmpty, {
-                if (state.pending > 0) android.widget.Toast.makeText(context, R.string.attachments_loading, android.widget.Toast.LENGTH_SHORT).show()
-                else onSend()
-            }, onStop)
+            if (chipsShown) tail()
         }
         }
     }
