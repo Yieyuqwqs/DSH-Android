@@ -16,22 +16,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Proxy environment
-        run: env | grep -i -E 'proxy|maven|gradle|_JAVA' || true
-
       - name: Assemble debug APK
         run: |
-          set +e
-          ./gradlew :app:assembleDebug --no-daemon --info --stacktrace > gradle.log 2>&1
-          rc=$?
-          grep -n -i -E 'repo1|repo.maven|plugins.gradle|Could not|resolve|status code' gradle.log | tail -40
-          echo "--- tail ---"
-          tail -60 gradle.log
-          exit $rc
+          ./gradlew :app:assembleDebug --no-daemon || ./gradlew :app:assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gradle-log
-          path: gradle.log
+          name: dsh-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
