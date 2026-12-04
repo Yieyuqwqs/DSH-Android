@@ -3,6 +3,7 @@ package io.github.jackwener.dsh.feature.voice
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.jackwener.dsh.R
@@ -33,16 +35,29 @@ import io.github.jackwener.dsh.core.designsystem.Radius
 import io.github.jackwener.dsh.core.designsystem.pressable
 import io.github.jackwener.dsh.feature.settings.PermissionCatalog
 
-/** Composer mic: tap to talk, tap again to finish; while listening a halo follows the input level. */
+/** Composer mic: press and hold to talk (Claude's gesture); a tap opens and closes it at once. */
 @Composable
 fun MicButton(voice: VoiceInput) {
     val c = Dsh.colors
     val listening = voice.state as? VoiceState.Listening
     val level by animateFloatAsState(listening?.level ?: 0f, tween(90), label = "mic")
     val label = stringResource(if (listening != null) R.string.voice_stop else R.string.voice_input)
-    Box(Modifier.size(40.dp).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+    // Claude's voice button is press-and-hold: the mic opens on down and closes on release.
+    // A plain tap still works (it opens and closes immediately) and the semantics stay a button,
+    // so TalkBack's activate gesture keeps going through the same path.
+    Box(Modifier.size(40.dp).semantics { contentDescription = label; role = androidx.compose.ui.semantics.Role.Button }.pointerInput(voice) {
+        detectTapGestures(
+            onPress = {
+                val wasIdle = voice.state !is VoiceState.Listening
+                if (wasIdle) voice.start()
+                tryAwaitRelease()
+                if (wasIdle) voice.stop()
+            },
+            onTap = { if (voice.state !is VoiceState.Listening) voice.toggle() else voice.stop() },
+        )
+    }, contentAlignment = Alignment.Center) {
         if (listening != null) Box(Modifier.size(40.dp).scale(0.8f + 0.2f * level).clip(CircleShape).background(c.businessTertiary))
-        Box(Modifier.size(36.dp).clip(CircleShape).background(if (listening != null) c.info else c.selector).pressable({ voice.toggle() }, CircleShape),
+        Box(Modifier.size(36.dp).clip(CircleShape).background(if (listening != null) c.info else c.selector),
             contentAlignment = Alignment.Center) {
             DIcon(R.drawable.dsw_microphone_outline, size = 16.dp, tint = if (listening != null) androidx.compose.ui.graphics.Color.White else c.labelPrimary)
         }

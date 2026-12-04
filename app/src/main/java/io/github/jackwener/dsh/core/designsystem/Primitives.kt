@@ -583,7 +583,7 @@ fun DTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier,
         if (onBack != null) IconBtn(R.drawable.dsw_chevron_left_outline, onBack, size = 40.dp, iconSize = 18.dp, tint = Dsh.colors.labelPrimary,
             contentDescription = androidx.compose.ui.res.stringResource(R.string.back))
         else Spacer(Modifier.width(8.dp))
-        Text(title, Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.base16m.copy(letterSpacing = (-0.1).sp), color = Dsh.colors.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.barTitle17, color = Dsh.colors.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         actions()
     }
 }

@@ -68,6 +68,8 @@ object DshType {
     val display22 = style(22, 30, 500, SerifFamily).copy(letterSpacing = (-0.2).sp)
     /** Serif page title used by settings-style screens (title-lg). */
     val serifTitle16 = style(16, 24, 500, SerifFamily)
+    /** The one title voice for every top bar (conversation, settings, extensions). */
+    val barTitle17 = style(17, 24, 500).copy(letterSpacing = (-0.2).sp)
 }
 
 private val M3Typography = Typography(

@@ -152,7 +152,7 @@ private fun ConversationPane(vm: HomeViewModel, onMenu: () -> Unit, onSettings: 
         Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Hamburger(onMenu)
             Text(if (empty) "" else live.title.ifBlank { conv.turns.firstOrNull()?.user?.text?.lineSequence()?.firstOrNull() ?: stringResource(R.string.new_session) },
-                Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.s14m, color = c.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.barTitle17, color = c.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Remote mode (#51): which computer this conversation runs on, and its link.
             val remote by vm.remote.collectAsStateWithLifecycle()
             remote?.let { RemoteBadge(it, onDisconnect = { vm.disconnectRemote() }, onHostSettings = { onSettings("Remote") }) }
