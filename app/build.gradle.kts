@@ -50,9 +50,9 @@ android {
     }
     buildTypes {
         release {
-            // R8 stays off until a minified build has been verified on a device.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 + resource shrinking: the proguard rules below keep the JNI, Shizuku and serialization entry points.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }

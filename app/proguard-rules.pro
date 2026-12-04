@@ -17,3 +17,9 @@
 -dontwarn org.apache.sshd.**
 -dontwarn org.slf4j.**
 -dontwarn net.i2p.crypto.eddsa.**
+
+# Hilt generates the ViewModels' factories by name; keep the annotated constructors reachable.
+-keep,allowobfuscation @dagger.hilt.android.lifecycle.HiltViewModel class * { <init>(...); }
+# KSP/room + DataStore preference keys are plain strings; nothing to keep there.
+# Compose runtime looks up @Composable lambdas by class name inside the module: keep their bodies.
+-keepclassmembers class ** { @androidx.compose.runtime.Composable <methods>; }
