@@ -85,6 +85,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.jackwener.dsh.R
@@ -524,9 +525,11 @@ fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope
     Column(modifier.fillMaxWidth().clip(Radius.xl).background(c.bgLayer2).border(Hairline, c.borderL4, Radius.xl), content = content)
 }
 
+/** A group label above a card: Claude's letterspaced small caps, in the tertiary ink. */
 @Composable
 fun SettingsGroupTitle(text: String) =
-    Text(text, Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp), style = DshType.xs13m, color = Dsh.colors.labelTertiary)
+    Text(text, Modifier.padding(start = 4.dp, top = 24.dp, bottom = 8.dp),
+        style = DshType.xxxs11m.copy(letterSpacing = 1.2.sp), color = Dsh.colors.labelTertiary)
 
 /**
  * One settings row. On narrow screens dsh stacks the label above the control; short trailing
@@ -546,18 +549,18 @@ fun SettingsRow(
     val c = Dsh.colors
     Column {
         if (divider) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(Hairline).background(c.borderL2))
-        val base = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 16.dp, vertical = 12.dp)
+        val base = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 16.dp, vertical = 13.dp)
         if (stacked) Column(base, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = DshType.s14, color = titleColor)
-                if (description != null) Text(description, style = DshType.xs13, color = c.labelTertiary)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, style = DshType.s14m, color = titleColor)
+                if (description != null) Text(description, style = DshType.xs13.copy(lineHeight = 19.sp), color = c.labelTertiary)
             }
             trailing?.invoke()
         } else Row(base, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             leading?.invoke()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = DshType.s14, color = titleColor)
-                if (description != null) Text(description, style = DshType.xs13, color = c.labelTertiary)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, style = DshType.s14m, color = titleColor)
+                if (description != null) Text(description, style = DshType.xs13.copy(lineHeight = 19.sp), color = c.labelTertiary)
             }
             trailing?.invoke()
         }
@@ -576,11 +579,11 @@ fun Chevron(modifier: Modifier = Modifier, open: Boolean = false, size: Dp = 14.
 /** Small top-bar for secondary screens (back · title · actions). */
 @Composable
 fun DTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) IconBtn(R.drawable.dsw_chevron_left_outline, onBack, size = 40.dp, iconSize = 18.dp, tint = Dsh.colors.labelPrimary,
             contentDescription = androidx.compose.ui.res.stringResource(R.string.back))
         else Spacer(Modifier.width(8.dp))
-        Text(title, Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.base16m, color = Dsh.colors.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.weight(1f).padding(horizontal = 4.dp), style = DshType.base16m.copy(letterSpacing = (-0.1).sp), color = Dsh.colors.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         actions()
     }
 }
