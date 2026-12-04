@@ -1142,4 +1142,10 @@
     <string name="greet_24">Время кофе?</string>
     <string name="greet_25">О чём думаешь сегодня?</string>
     <string name="greet_26">Привет, полуночник</string>
+    <string name="ctx_cap">Лимит контекста</string>
+    <string name="ctx_cap_desc">Сколько контекста может занимать один диалог; сжатие начнётся раньше</string>
+    <string name="ctx_compact">Автосжатие</string>
+    <string name="ctx_compact_desc">Сжать самые старые сообщения в пересказ при достижении этой доли</string>
+    <string name="ctx_retain">Оставить текст</string>
+    <string name="ctx_retain_desc">Сколько исходного текста остаётся после сжатия; должно быть меньше доли выше</string>
 </resources>

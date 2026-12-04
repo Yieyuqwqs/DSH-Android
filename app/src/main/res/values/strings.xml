@@ -1144,4 +1144,10 @@
     <string name="greet_24">来杯咖啡，开始吧？</string>
     <string name="greet_25">今晚在想什么？</string>
     <string name="greet_26">夜猫子，你好</string>
+    <string name="ctx_cap">上下文上限</string>
+    <string name="ctx_cap_desc">单个会话最多用多少上下文，到达前会自动压缩</string>
+    <string name="ctx_compact">自动压缩</string>
+    <string name="ctx_compact_desc">占用达到该比例时，把最早的消息压成一段摘要</string>
+    <string name="ctx_retain">保留原文</string>
+    <string name="ctx_retain_desc">压缩后仍保留多少原文，其余由摘要代替；必须小于上一项</string>
 </resources>

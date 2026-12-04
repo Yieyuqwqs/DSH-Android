@@ -186,7 +186,11 @@ class EngineManager @Inject constructor(
     /** web_search needs a DeepSeek credential: the API key, or the account while on the account route. */
     private fun webSearch(st: io.github.jackwener.dsh.core.data.Settings, hasKey: Boolean) = hasKey || st.choice.isDeepSeek
 
-    private fun profilePatch(st: io.github.jackwener.dsh.core.data.Settings, hasKey: Boolean) = io.github.jackwener.dsh.core.extensions.appendPatchRows(
+    private fun profilePatch(st: io.github.jackwener.dsh.core.data.Settings, hasKey: Boolean): String {
+        // The context budget the user chose (设置 → 模型服务 → 上下文), adopted before anything renders, so
+        // the composer ring, the DeepSeek catalog row and compaction-basic all agree on one window.
+        io.github.jackwener.dsh.core.provider.ContextBudget.apply(st.contextCapTokens, st.contextCompactPercent, st.contextRetainPercent)
+        return io.github.jackwener.dsh.core.extensions.appendPatchRows(
         renderProfilePatch(st.providers, webSearch(st, hasKey), io.github.jackwener.dsh.core.provider.appProductToken(io.github.jackwener.dsh.BuildConfig.VERSION_NAME),
             // Plugins' own sessions take the default (the stored levels: the patch must not depend on what this process reported).
             defaultModel = SessionModels.route(SessionModels.default(st), st, st.reasoningCatalog, deepSeekRoute(hasKey))),
@@ -194,6 +198,7 @@ class EngineManager @Inject constructor(
             // 自动生成对话标题 / 标题模型 (#89).
             io.github.jackwener.dsh.core.session.SessionTitles.patchRow(st,
                 io.github.jackwener.dsh.core.session.SessionTitles.pinned(st)?.let { SessionModels.route(it, st, st.reasoningCatalog, deepSeekRoute(hasKey)) }))
+    }
 
     /** Provider keys and secret header values, plus the extensions' environment (plugin registries, MCP header secrets): env var name → value. */
     private fun providerKeys(st: io.github.jackwener.dsh.core.data.Settings): Map<String, String> {

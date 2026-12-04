@@ -561,6 +561,12 @@ S = [
 ("greet_24", "来杯咖啡，开始吧？", "Coffee time?"),
 ("greet_25", "今晚在想什么？", "What\'s on your mind tonight?"),
 ("greet_26", "夜猫子，你好", "Hello, night owl"),
+("ctx_cap", "上下文上限", "Context limit"),
+("ctx_cap_desc", "单个会话最多用多少上下文，到达前会自动压缩", "How much context one conversation may use; it compacts before reaching it"),
+("ctx_compact", "自动压缩", "Auto compact"),
+("ctx_compact_desc", "占用达到该比例时，把最早的消息压成一段摘要", "Summarize the oldest messages once usage reaches this share"),
+("ctx_retain", "保留原文", "Keep verbatim"),
+("ctx_retain_desc", "压缩后仍保留多少原文，其余由摘要代替；必须小于上一项", "How much stays as original text after a compaction; must be below the share above"),
 ]
 def esc(s):
     s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace("'", "\\'").replace('"', '\\"')

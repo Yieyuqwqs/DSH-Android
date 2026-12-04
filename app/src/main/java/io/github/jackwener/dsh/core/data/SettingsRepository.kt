@@ -17,6 +17,7 @@ import io.github.jackwener.dsh.core.model.PermissionPreset
 import io.github.jackwener.dsh.core.model.SessionMode
 import io.github.jackwener.dsh.core.model.SessionModes
 import io.github.jackwener.dsh.core.model.ToolGroup
+import io.github.jackwener.dsh.core.provider.ContextBudget
 import io.github.jackwener.dsh.core.provider.EngineCatalog
 import io.github.jackwener.dsh.core.provider.ModelChoice
 import io.github.jackwener.dsh.core.provider.ModelPrice
@@ -67,6 +68,12 @@ data class Settings(
     val ballStatus: Boolean = true,
     val dailyTokenLimit: Long = 0,
     val sessionTokenLimit: Long = 0,
+    /** Context budget: the window the ring shows and the engine is told about (never above the cap). */
+    val contextCapTokens: Long = ContextBudget.DEFAULT_MAX_TOKENS,
+    /** Compact once request pressure reaches this percent of the window. */
+    val contextCompactPercent: Int = ContextBudget.DEFAULT_COMPACT_PERCENT,
+    /** Percent of the budget kept verbatim after a compaction (must stay below [contextCompactPercent]). */
+    val contextRetainPercent: Int = ContextBudget.DEFAULT_RETAIN_PERCENT,
     val theme: ThemeMode = ThemeMode.System,
     val workDetails: WorkDetails = WorkDetails.Standard,
     val busySend: BusySend = BusySend.Queue,
@@ -192,6 +199,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val reasoningCatalog = stringPreferencesKey("reasoning_catalog_json")
         val engineCatalog = stringPreferencesKey("engine_catalog_json")
         val deepseekPrices = stringPreferencesKey("deepseek_prices_json")
+        /** Context budget (设置 → 模型服务 → 上下文): the window cap and the compaction ratios. */
+        val contextCap = longPreferencesKey("context_cap_tokens")
+        val contextCompactPercent = intPreferencesKey("context_compact_percent")
+        val contextRetainPercent = intPreferencesKey("context_retain_percent")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -214,6 +225,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         ballStatus = this[K.ballStatus] ?: true,
         dailyTokenLimit = this[K.dailyTokens] ?: 0,
         sessionTokenLimit = this[K.sessionTokens] ?: 0,
+        contextCapTokens = this[K.contextCap] ?: ContextBudget.DEFAULT_MAX_TOKENS,
+        contextCompactPercent = this[K.contextCompactPercent] ?: ContextBudget.DEFAULT_COMPACT_PERCENT,
+        contextRetainPercent = this[K.contextRetainPercent] ?: ContextBudget.DEFAULT_RETAIN_PERCENT,
         theme = this[K.theme]?.let { v -> ThemeMode.entries.firstOrNull { it.name == v } } ?: ThemeMode.System,
         workDetails = this[K.workDetails]?.let { v -> WorkDetails.entries.firstOrNull { it.name == v } } ?: WorkDetails.Standard,
         busySend = this[K.busySend]?.let { v -> BusySend.entries.firstOrNull { it.name == v } } ?: BusySend.Queue,
@@ -271,6 +285,12 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         it[K.modes] = json.encodeToString(modeList, decodeModes(it[K.modes]).filter { c -> c.id != id })
     }
     suspend fun setEffort(effort: Effort) = context.store.edit { it[K.effort] = effort.id }
+    /** Context budget; the engine picks the new values up at its next start (see EngineManager). */
+    suspend fun setContextBudget(capTokens: Long? = null, compactPercent: Int? = null, retainPercent: Int? = null) = context.store.edit {
+        capTokens?.let { v -> it[K.contextCap] = v }
+        compactPercent?.let { v -> it[K.contextCompactPercent] = v }
+        retainPercent?.let { v -> it[K.contextRetainPercent] = v }
+    }
     /** 推理强度 of one third-party model; [level] null = the model's default. */
     suspend fun setReasoningChoice(provider: String, model: String, level: String?) = context.store.edit {
         it[K.reasoningChoices] = json.encodeToString(choiceMap, withChoice(decodeChoices(it[K.reasoningChoices]), provider, model, level))

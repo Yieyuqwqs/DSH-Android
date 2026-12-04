@@ -1144,4 +1144,10 @@
     <string name="greet_24">Coffee time?</string>
     <string name="greet_25">What\'s on your mind tonight?</string>
     <string name="greet_26">Hello, night owl</string>
+    <string name="ctx_cap">Context limit</string>
+    <string name="ctx_cap_desc">How much context one conversation may use; it compacts before reaching it</string>
+    <string name="ctx_compact">Auto compact</string>
+    <string name="ctx_compact_desc">Summarize the oldest messages once usage reaches this share</string>
+    <string name="ctx_retain">Keep verbatim</string>
+    <string name="ctx_retain_desc">How much stays as original text after a compaction; must be below the share above</string>
 </resources>

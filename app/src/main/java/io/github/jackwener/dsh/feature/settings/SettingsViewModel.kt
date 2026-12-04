@@ -170,6 +170,9 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setEffort(e: Effort) = viewModelScope.launch { repo.setEffort(e) }
+    /** 上下文预算: the window cap or one of the compaction ratios; the engine picks it up at its next start. */
+    fun setContextBudget(capTokens: Long? = null, compactPercent: Int? = null, retainPercent: Int? = null) =
+        viewModelScope.launch { repo.setContextBudget(capTokens, compactPercent, retainPercent) }
     /** 推理强度 of a third-party model as the default for new conversations (#46/#53; [level] null = the model's default). */
     fun setReasoningChoice(provider: String, model: String, level: String?) = viewModelScope.launch { repo.setReasoningChoice(provider, model, level) }
     /** The DeepSeek models' prices (#91, the conversation's cost estimate). */

@@ -208,6 +208,22 @@ fun DefaultModelCard(vm: SettingsViewModel) {
                     { i -> vm.setReasoningChoice(p.id, choice.model, if (i == 0) null else levels[i - 1].id) })
             }
         }
+        // 上下文预算: the window the ring shows and the engine is told about, plus when it compacts.
+        val caps = listOf(128_000L, 256_000L, 500_000L, 1_000_000L)
+        SettingsRow(stringResource(R.string.ctx_cap), stringResource(R.string.ctx_cap_desc), stacked = true) {
+            Segmented(listOf("128K", "256K", "500K", "1M"), caps.indexOf(s.contextCapTokens).coerceAtLeast(0),
+                { i -> vm.setContextBudget(capTokens = caps[i]) })
+        }
+        val compactOpts = listOf(20, 30, 50, 80)
+        SettingsRow(stringResource(R.string.ctx_compact), stringResource(R.string.ctx_compact_desc), stacked = true) {
+            Segmented(compactOpts.map { "$it%" }, compactOpts.indexOf(s.contextCompactPercent).coerceAtLeast(0),
+                { i -> vm.setContextBudget(compactPercent = compactOpts[i]) })
+        }
+        val retainOpts = listOf(10, 15, 30)
+        SettingsRow(stringResource(R.string.ctx_retain), stringResource(R.string.ctx_retain_desc), stacked = true) {
+            Segmented(retainOpts.map { "$it%" }, retainOpts.indexOf(s.contextRetainPercent).coerceAtLeast(0),
+                { i -> vm.setContextBudget(retainPercent = retainOpts[i]) })
+        }
     }
 }
 
