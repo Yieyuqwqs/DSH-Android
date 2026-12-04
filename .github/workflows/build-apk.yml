@@ -16,20 +16,22 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Can the runner reach the repositories?
-        run: |
-          POM=org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.21
-          for host in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2 https://dl.google.com/dl/android/maven2; do
-            printf '%s -> ' "$host"
-            curl -sS -o /dev/null -m 20 -w '%{http_code}\n' "$host/$POM/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.21.pom" || echo "curl failed"
-          done
+      - name: Proxy environment
+        run: env | grep -i -E 'proxy|maven|gradle|_JAVA' || true
 
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          ./gradlew :app:assembleDebug --no-daemon --info --stacktrace > gradle.log 2>&1
+          rc=$?
+          grep -n -i -E 'repo1|repo.maven|plugins.gradle|Could not|resolve|status code' gradle.log | tail -40
+          echo "--- tail ---"
+          tail -60 gradle.log
+          exit $rc
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dsh-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: gradle-log
+          path: gradle.log
           if-no-files-found: ignore
