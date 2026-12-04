@@ -1149,6 +1149,5 @@
     <string name="ctx_retain">Оставить текст</string>
     <string name="ctx_retain_desc">Сколько исходного текста остаётся после сжатия; должно быть меньше доли выше</string>
     <string name="compaction_notice">Сжато %1$d старых сообщений · около %2$s токенов</string>
-    <string name="hero_pill">Предпросмотр %1$s · О программе</string>
     <string name="greet_27">Привет, ранняя пташка</string>
 </resources>

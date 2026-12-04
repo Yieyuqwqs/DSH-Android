@@ -16,30 +16,40 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # The Node engine + native libraries are not in the source tree: upstream builds them with
-      # native/build.sh + js/build-engine.sh and ships them inside the release APK. Reuse that
-      # release instead of rebuilding Node for Android on a CI runner.
-      - name: Engine from the official release APK
+      # The engine (libnode.so + engine.zip) ships inside the official release APK. It is 101 MB and
+      # never changes for a given tag, so it is cached instead of downloaded on every build.
+      - name: Cache official APK
+        id: official
+        uses: actions/cache@v4
+        with:
+          path: official.apk
+          key: official-apk-v0.3.11-arm64
+
+      - name: Fetch official APK
+        if: steps.official.outputs.cache-hit != 'true'
         run: |
-          set -e
           curl -sSL -o official.apk \
             https://github.com/jackwener/DSH-Android/releases/download/v0.3.11/DSH-Android-v0.3.11-arm64.apk
-          mkdir -p off toolchains/out/jniLibs/arm64-v8a toolchains/out/engine toolchains/out/third-party/assets
-          unzip -o -q official.apk -d off
-          for lib in libnode.so libdshengine.so libdshnode.so libc++_shared.so librg.so libdsh_pty.so libdsh_flock.so; do
-            cp "off/lib/arm64-v8a/$lib" "toolchains/out/jniLibs/arm64-v8a/$lib"
-          done
-          cp off/assets/engine.zip off/assets/engine.sha256 off/assets/engine-version.txt off/assets/size-report.txt toolchains/out/engine/
-          cp -r off/assets/sherpa-onnx off/assets/mlkit-google-ocr-models toolchains/out/engine/
-          cp -r off/assets/shizuku toolchains/out/third-party/assets/
-          du -sh toolchains/out/jniLibs/arm64-v8a toolchains/out/engine
+          ls -lh official.apk
 
-      - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug -Pdsh.fetchShizuku=false --no-daemon || ./gradlew :app:assembleDebug -Pdsh.fetchShizuku=false --no-daemon
+      - name: Stage engine from the official APK
+        run: |
+          set -eux
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets
+          unzip -o -q official.apk 'lib/arm64-v8a/*' -d official
+          cp official/lib/arm64-v8a/*.so app/src/main/jniLibs/arm64-v8a/
+          for f in engine.zip engine.sha256 engine-version.txt; do
+            unzip -o -q official.apk "assets/$f" -d official
+            cp "official/assets/$f" app/src/main/assets/
+          done
+          ls -lh app/src/main/jniLibs/arm64-v8a | head -12
+
+      - name: Assemble release APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dsh-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: dsh-release-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: ignore

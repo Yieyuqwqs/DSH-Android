@@ -444,6 +444,9 @@ fun renderProfilePatch(providers: List<ProviderConfig>, webSearch: Boolean, user
     }
     sb.append("- insert:\n    - id: tool-result-pruner\n      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'\n      config: ")
         .append(json.encodeToString(JsonObject.serializer(), pruner)).append('\n')
+    // Images cost the most tokens per message: offload them once a compaction replaces the originals
+    // with text descriptions (dsh-compaction-image-offload takes no config).
+    sb.append("- insert:\n    - id: compaction-image-offload\n      name: '@deepseek-ai/dsh-compaction-image-offload'\n")
     if (active.isEmpty() && webSearch && defaultModel == null) return sb.append(compactionRow).toString()
     if (active.isNotEmpty()) {
         val providersJson = buildJsonObject {

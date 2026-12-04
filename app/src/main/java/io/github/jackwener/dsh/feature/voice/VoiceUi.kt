@@ -1,9 +1,19 @@
 package io.github.jackwener.dsh.feature.voice
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.onClick
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -36,26 +46,40 @@ import io.github.jackwener.dsh.core.designsystem.Radius
 import io.github.jackwener.dsh.core.designsystem.pressable
 import io.github.jackwener.dsh.feature.settings.PermissionCatalog
 
-/** Composer mic: press and hold to talk (Claude's gesture); a tap opens and closes it at once. */
+/**
+ * Composer mic: press and hold to talk, like Claude's. The recognizer starts asynchronously, so a
+ * release that lands before `Listening` still stops it once it arrives — otherwise a quick press
+ * would leave the mic open.
+ */
 @Composable
 fun MicButton(voice: VoiceInput) {
     val c = Dsh.colors
     val listening = voice.state as? VoiceState.Listening
     val level by animateFloatAsState(listening?.level ?: 0f, tween(90), label = "mic")
     val label = stringResource(if (listening != null) R.string.voice_stop else R.string.voice_input)
-    // Claude's voice button is press-and-hold: the mic opens on down and closes on release.
-    // A plain tap still works (it opens and closes immediately) and the semantics stay a button,
-    // so TalkBack's activate gesture keeps going through the same path.
-    Box(Modifier.size(40.dp).semantics { contentDescription = label; role = androidx.compose.ui.semantics.Role.Button }.pointerInput(voice) {
-        detectTapGestures(
-            onPress = {
-                val wasIdle = voice.state !is VoiceState.Listening
-                if (wasIdle) voice.start()
-                tryAwaitRelease()
-                if (wasIdle) voice.stop()
-            },
-            onTap = { if (voice.state !is VoiceState.Listening) voice.toggle() else voice.stop() },
-        )
+    val scope = rememberCoroutineScope()
+    // Whether this press owns the recording: it started it, so it must stop it.
+    var held by remember { mutableStateOf(false) }
+    // TalkBack cannot press and hold: its activate gesture is a tap, so it toggles instead.
+    Box(Modifier.size(40.dp).semantics {
+        contentDescription = label
+        role = androidx.compose.ui.semantics.Role.Button
+        onClick(label) { voice.toggle(); true }
+    }.pointerInput(voice) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            held = true
+            if (voice.state !is VoiceState.Listening) voice.start()
+            waitForUpOrCancellation()
+            if (held) {
+                held = false
+                scope.launch {
+                    // start() opens the mic on a later frame; give it up to 1.5 s before stopping.
+                    withTimeoutOrNull(1500) { while (voice.state !is VoiceState.Listening) delay(30) }
+                    voice.stop()
+                }
+            }
+        }
     }, contentAlignment = Alignment.Center) {
         if (listening != null) Box(Modifier.size(40.dp).scale(0.8f + 0.2f * level).clip(CircleShape).background(c.businessTertiary))
         Box(Modifier.size(36.dp).clip(CircleShape).background(if (listening != null) c.info else c.selector),

@@ -1151,6 +1151,5 @@
     <string name="ctx_retain">Keep verbatim</string>
     <string name="ctx_retain_desc">How much stays as original text after a compaction; must be below the share above</string>
     <string name="compaction_notice">Compacted %1$d earlier messages · about %2$s tokens</string>
-    <string name="hero_pill">Preview %1$s · About</string>
     <string name="greet_27">Hello, early bird</string>
 </resources>

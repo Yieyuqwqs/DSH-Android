@@ -462,7 +462,7 @@ fun Composer(
         // dsh control-row layout: below ~460 px the permission chip drops its label.
         val narrow = maxWidth < 400.dp
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            plusButton()
+            if (chipsShown) plusButton()
             if (chipsShown) Box {
                 // Full access is marked by the warn tone; on narrow screens every mode is icon-only.
                 val full = preset == PermissionPreset.Full
