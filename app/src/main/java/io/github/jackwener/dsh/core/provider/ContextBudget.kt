@@ -42,4 +42,7 @@ object ContextBudget {
     /** Headroom to reserve on a route whose window is larger than [MAX_CONTEXT_TOKENS]. */
     fun headroomFor(window: Long?): Long? =
         if (window == null || window <= MAX_CONTEXT_TOKENS) null else window - MAX_CONTEXT_TOKENS
+
+    /** The window this app tells the engine and shows in the composer ring: never above the cap. */
+    fun cap(window: Long): Long = minOf(window, MAX_CONTEXT_TOKENS)
 }

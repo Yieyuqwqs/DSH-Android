@@ -314,7 +314,7 @@ object ThirdParty {
             model?.detectedContextWindow != null -> model.detectedContextWindow to LimitSource.DETECTED
             else -> DEFAULT_CONTEXT_WINDOW to LimitSource.DEFAULT
         }
-        val ctx = rawCtx.coerceIn(MIN_CONTEXT_WINDOW, MAX_CONTEXT_WINDOW)
+        val ctx = ContextBudget.cap(rawCtx.coerceIn(MIN_CONTEXT_WINDOW, MAX_CONTEXT_WINDOW))
         val (rawMax, maxSrc) = when {
             model?.maxTokens != null -> model.maxTokens to LimitSource.MANUAL
             providerMaxTokens != null -> providerMaxTokens to LimitSource.MANUAL
@@ -349,7 +349,7 @@ data class ModelChoice(val provider: ProviderConfig?, val model: String, val eng
     }
     /** Third-party limits; null for DeepSeek and for a model only the engine lists (no limits known). */
     val limits: EffectiveLimits? get() = provider?.limitsOf(model)
-    val contextWindow get() = limits?.contextWindow ?: DEEPSEEK_CONTEXT
+    val contextWindow get() = ContextBudget.cap(limits?.contextWindow ?: DEEPSEEK_CONTEXT)
     /** Where [contextWindow] came from; null for DeepSeek (a fixed fact) and for an engine-listed model. */
     val contextSource get() = limits?.contextSource
     /**
@@ -413,6 +413,24 @@ fun renderProfilePatch(providers: List<ProviderConfig>, webSearch: Boolean, user
         }
     }
     val compactionRow = "- id: compaction-basic\n  config: " + json.encodeToString(JsonObject.serializer(), compaction) + "\n"
+    // DeepSeek's own adapter declares a 1,048,576-token window; this app caps it (ContextBudget), so the
+    // catalog is restated here — the same two official models, with the capped window. Without this the
+    // engine would compact at 30 % of 1 M while the ring showed 500K.
+    val deepseekRow = buildJsonObject {
+        putJsonArray("models") {
+            addJsonObject {
+                put("id", "deepseek-flash"); put("name", "DeepSeek-V4.1-Flash")
+                put("contextWindow", ContextBudget.MAX_CONTEXT_TOKENS)
+                putJsonArray("inputModalities") { add("text"); add("image") }
+                put("systemPromptUpdate", "in-history"); put("toolUpdate", "addition-only")
+            }
+            addJsonObject {
+                put("id", "deepseek-v4-pro"); put("name", "DeepSeek-V4-Pro")
+                put("contextWindow", ContextBudget.MAX_CONTEXT_TOKENS)
+            }
+        }
+    }
+    sb.append("- id: llm-deepseek\n  config: ").append(json.encodeToString(JsonObject.serializer(), deepseekRow)).append('\n')
     if (active.isEmpty() && webSearch && defaultModel == null) return sb.append(compactionRow).toString()
     if (active.isNotEmpty()) {
         val providersJson = buildJsonObject {
